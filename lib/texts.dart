@@ -25,7 +25,7 @@ Unter „Ausgang“ kannst du den Ton auf den Lautsprecher legen, obwohl die Ant
 Wie die Antenne angeschlossen wird, zeigt „Antenne anschließen“ im Menü.
 
 CW-DECODER UND WASSERFALL
-Der Schalter „CW-Decoder“ lädt ein neuronales Netz (DeepCW), das das empfangene Morsesignal mitliest. Es folgt automatisch der stärksten Linie im Filter und schreibt etwa 2 Sekunden hinterher. Unter dem Spektrum läuft ein Wasserfall (abschaltbar im Menü). Ohne Antenne kannst du im Menü das Testsignal „VVV DE SAQ“ auf 17,2 kHz einschalten.
+Der Schalter „CW-Decoder“ lädt ein neuronales Netz (DeepCW), das das empfangene Morsesignal mitliest. Es folgt automatisch der stärksten Linie im Filter und schreibt etwa 1,5 Sekunden hinterher. Unter dem Spektrum läuft ein Wasserfall (abschaltbar im Menü). Ohne Antenne kannst du im Menü das Testsignal „VVV DE SAQ“ auf 17,2 kHz einschalten.
 
 SPRACHE, HELL UND DUNKEL
 EN | DE oben schaltet die Sprache um, Sonne/Mond zwischen hellem und dunklem Design.
@@ -76,7 +76,7 @@ Under "Output" you can route the sound to the speaker even though the antenna is
 How to connect an antenna is shown under "Connecting an antenna" in the menu.
 
 CW DECODER AND WATERFALL
-The "CW decoder" switch loads a neural network (DeepCW) that copies the received Morse signal. It automatically follows the strongest line in the filter and lags about 2 seconds behind. Below the spectrum runs a waterfall (can be switched off in the menu). Without an antenna you can switch on the test signal "VVV DE SAQ" on 17.2 kHz in the menu.
+The "CW decoder" switch loads a neural network (DeepCW) that copies the received Morse signal. It automatically follows the strongest line in the filter and lags about 1.5 seconds behind. Below the spectrum runs a waterfall (can be switched off in the menu). Without an antenna you can switch on the test signal "VVV DE SAQ" on 17.2 kHz in the menu.
 
 LANGUAGE, LIGHT AND DARK
 EN | DE at the top switches the language, sun/moon switches between the light and dark design.

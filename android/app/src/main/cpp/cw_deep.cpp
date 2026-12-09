@@ -64,9 +64,12 @@ constexpr double kPitch = 800.0;
 // Aus decode_morse.py.
 constexpr double kMaxSegmentSeconds = 12.0;
 constexpr double kMinPendingSeconds = 2.0;
-constexpr double kStepSeconds = 1.0;
+// Latency: measured on a Galaxy Tab Active3 with the 14 WPM test signal. 2.0 s / 1.0 s gave
+// 2.6 s delay, 1.0 s / 0.5 s gives 1.4 s with identical text and about 20 % of one core.
+// The guard must stay longer than a word gap (0.84 s at 10 WPM), otherwise spaces get lost.
+constexpr double kStepSeconds = 0.5;
 constexpr double kLeftContextSeconds = 4.0;
-constexpr double kFreezeGuardSeconds = 2.0;
+constexpr double kFreezeGuardSeconds = 1.0;
 constexpr double kLeftRampSeconds = 2.0;
 constexpr double kRightRampSeconds = 1.0;
 constexpr int kWordBoundaryBlankHops = 134;
