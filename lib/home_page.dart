@@ -4,7 +4,6 @@ import 'receiver.dart';
 import 'spectrum_view.dart';
 import 'l10n.dart';
 import 'main.dart';
-import 'monitor_page.dart';
 import 'texts.dart';
 import 'theme.dart';
 
@@ -90,20 +89,12 @@ class _HomePageState extends State<HomePage> {
                 'cpu' => rx.setShowCpuLoad(!rx.showCpuLoad),
                 'wf' => rx.setShowWaterfall(!rx.showWaterfall),
                 'test' => rx.setTestSignal(!rx.testSignal),
-                'stations' => Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: (_) => MonitorPage(rx: rx))),
-                'marks' => rx.setShowStations(!rx.showStations),
                 _ => null,
               },
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'help', child: Text(tr('Hilfe', 'Help'))),
                 PopupMenuItem(value: 'antenna', child: Text(tr('Antenne anschließen', 'Connecting an antenna'))),
-                PopupMenuItem(value: 'stations', child: Text(tr('VLF-Sender', 'VLF stations'))),
                 const PopupMenuDivider(),
-                CheckedPopupMenuItem(
-                    value: 'marks',
-                    checked: rx.showStations,
-                    child: Text(tr('Sender im Spektrum', 'Stations in spectrum'))),
                 CheckedPopupMenuItem(
                     value: 'wf', checked: rx.showWaterfall, child: Text(tr('Wasserfall', 'Waterfall'))),
                 CheckedPopupMenuItem(
@@ -126,7 +117,7 @@ class _HomePageState extends State<HomePage> {
                 Positioned.fill(child: SpectrumView(rx: rx, spanHz: _spans[_spanIdx])),
                 Positioned(
                   top: 6,
-                  left: 6,
+                  right: 6,
                   child: IconButton(
                     tooltip: tr('Frequenzbereich zoomen', 'Zoom frequency range'),
                     visualDensity: VisualDensity.compact,

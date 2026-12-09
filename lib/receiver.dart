@@ -37,27 +37,6 @@ enum InputSource {
   String get label => tr(labelDe, labelEn);
 }
 
-/// A VLF transmitter watched by the native station monitor (StationMonitor.kt).
-class VlfStation {
-  VlfStation.fromMap(Map m)
-      : call = m['call'] as String,
-        hz = (m['hz'] as num).toDouble(),
-        site = m['site'] as String,
-        snr = (m['snr'] as num).toDouble(),
-        onAir = m['onAir'] as bool,
-        history = m['history'] as Float32List;
-  final String call;
-  final double hz;
-  final String site;
-
-  /// Current SNR in dB, NaN while the receiver is off.
-  final double snr;
-  final bool onAir;
-
-  /// SNR history, one point per 10 s, oldest first; NaN where nothing was received.
-  final Float32List history;
-}
-
 class InputDevice {
   const InputDevice(this.id, this.name);
   final int id;
@@ -90,11 +69,6 @@ class ReceiverController extends ChangeNotifier {
   bool showCpuLoad = false;
   bool showWaterfall = true;
   bool testSignal = false;
-  bool showStations = true;
-
-  /// VLF stations with their current state (no history), refreshed every 2 s.
-  List<VlfStation> stations = const [];
-  Timer? _stationTimer;
 
   /// Audio output: auto, speaker or jack.
   String output = 'auto';
@@ -115,10 +89,6 @@ class ReceiverController extends ChangeNotifier {
   void init() {
     _sub = _events.receiveBroadcastStream().listen(_onFrame);
     _call('getState');
-    refreshStations();
-    _stationTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (running || stations.any((s) => s.onAir)) refreshStations();
-    });
     _loadInput();
   }
 
@@ -134,7 +104,6 @@ class ReceiverController extends ChangeNotifier {
   @override
   void dispose() {
     _sub?.cancel();
-    _stationTimer?.cancel();
     super.dispose();
   }
 
@@ -272,23 +241,6 @@ class ReceiverController extends ChangeNotifier {
   void setShowWaterfall(bool v) {
     showWaterfall = v;
     if (!v) waterfall.clear();
-    notifyListeners();
-  }
-
-  Future<void> refreshStations() async {
-    stations = await monitor();
-    notifyListeners();
-  }
-
-  /// Station monitor state. [points] newest history points (10 s each) per station,
-  /// or only for station index [only].
-  Future<List<VlfStation>> monitor({int points = 0, int? only}) async {
-    final l = await _control.invokeListMethod<Map>('monitor', {'points': points, 'only': only});
-    return [for (final m in l ?? const <Map>[]) VlfStation.fromMap(m)];
-  }
-
-  void setShowStations(bool v) {
-    showStations = v;
     notifyListeners();
   }
 

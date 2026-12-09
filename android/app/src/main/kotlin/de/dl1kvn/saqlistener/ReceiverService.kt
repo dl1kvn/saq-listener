@@ -17,7 +17,6 @@ import android.os.PowerManager
 /** Process-wide receiver state, shared by Activity and Service; survives Activity re-creation. */
 object Receiver {
     val dsp = SaqDsp()
-    val monitor = StationMonitor()
     private var engine: AudioEngine? = null
 
     @Synchronized
@@ -118,27 +117,12 @@ class ReceiverService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private val updater = Runnable { notifyManager().notify(NOTIFICATION_ID, buildNotification()) }
 
-    // VLF station monitor: one measurement per second while the receiver runs.
-    private val monitorSpec = FloatArray(SaqDsp.NBINS)
-    private val monitorTick = object : Runnable {
-        override fun run() {
-            if (Receiver.engine(this@ReceiverService).running) {
-                Receiver.dsp.spectrumDb(monitorSpec)
-                Receiver.monitor.update(monitorSpec)
-            } else {
-                Receiver.monitor.pause()
-            }
-            handler.postDelayed(this, 1000)
-        }
-    }
-
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         Lang.init(this)
         super.onCreate()
         instance = this
-        handler.postDelayed(monitorTick, 2000)
         createChannel()
         // If the audio loop dies (error, device unplugged), take the service down with it.
         Receiver.engine(this).onStopped = {
@@ -178,8 +162,6 @@ class ReceiverService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(updater)
-        handler.removeCallbacks(monitorTick)
-        Receiver.monitor.pause()
         Receiver.engine(this).onStopped = null
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
