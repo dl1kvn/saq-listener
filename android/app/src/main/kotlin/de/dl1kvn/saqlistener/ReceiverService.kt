@@ -1,4 +1,4 @@
-package com.example.saqrx
+package de.dl1kvn.saqlistener
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -97,7 +97,7 @@ class ReceiverService : Service() {
     companion object {
         private const val CHANNEL_ID = "reception"
         private const val NOTIFICATION_ID = 1
-        private const val ACTION_STOP = "com.example.saqrx.STOP"
+        private const val ACTION_STOP = "de.dl1kvn.saqlistener.STOP"
 
         @Volatile var instance: ReceiverService? = null
             private set

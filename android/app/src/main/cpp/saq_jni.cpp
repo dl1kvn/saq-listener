@@ -1,4 +1,4 @@
-// JNI-Bruecke von SAQ Listener (Kotlin, com.example.saqrx.CwDecoder) zur
+// JNI-Bruecke von SAQ Listener (Kotlin, de.dl1kvn.saqlistener.CwDecoder) zur
 // cwsk_*-Schnittstelle von cw_deep.cpp.
 #include <jni.h>
 
@@ -18,7 +18,7 @@ int cwsk_last_error(char* buf, int cap);
 #define JNI_FN(name) extern "C" JNIEXPORT __attribute__((visibility("default")))
 
 JNI_FN(create) jlong JNICALL
-Java_com_example_saqrx_CwDecoder_nativeCreate(JNIEnv* env, jclass, jint rate, jstring dir) {
+Java_de_dl1kvn_saqlistener_CwDecoder_nativeCreate(JNIEnv* env, jclass, jint rate, jstring dir) {
   const char* d = env->GetStringUTFChars(dir, nullptr);
   void* h = cwsk_create_in(rate, d);
   env->ReleaseStringUTFChars(dir, d);
@@ -26,22 +26,22 @@ Java_com_example_saqrx_CwDecoder_nativeCreate(JNIEnv* env, jclass, jint rate, js
 }
 
 JNI_FN(destroy) void JNICALL
-Java_com_example_saqrx_CwDecoder_nativeDestroy(JNIEnv*, jclass, jlong h) {
+Java_de_dl1kvn_saqlistener_CwDecoder_nativeDestroy(JNIEnv*, jclass, jlong h) {
   cwsk_destroy(reinterpret_cast<void*>(h));
 }
 
 JNI_FN(open) jint JNICALL
-Java_com_example_saqrx_CwDecoder_nativeOpenFocus(JNIEnv*, jclass, jlong h, jfloat hz) {
+Java_de_dl1kvn_saqlistener_CwDecoder_nativeOpenFocus(JNIEnv*, jclass, jlong h, jfloat hz) {
   return cwsk_open_focus(reinterpret_cast<void*>(h), hz);
 }
 
 JNI_FN(retune) void JNICALL
-Java_com_example_saqrx_CwDecoder_nativeRetune(JNIEnv*, jclass, jlong h, jint id, jfloat hz) {
+Java_de_dl1kvn_saqlistener_CwDecoder_nativeRetune(JNIEnv*, jclass, jlong h, jint id, jfloat hz) {
   cwsk_retune(reinterpret_cast<void*>(h), id, hz);
 }
 
 JNI_FN(process) void JNICALL
-Java_com_example_saqrx_CwDecoder_nativeProcess(JNIEnv* env, jclass, jlong h, jfloatArray buf,
+Java_de_dl1kvn_saqlistener_CwDecoder_nativeProcess(JNIEnv* env, jclass, jlong h, jfloatArray buf,
                                                  jint n) {
   void* data = env->GetPrimitiveArrayCritical(buf, nullptr);
   if (data == nullptr) return;
@@ -50,14 +50,14 @@ Java_com_example_saqrx_CwDecoder_nativeProcess(JNIEnv* env, jclass, jlong h, jfl
 }
 
 JNI_FN(take) jstring JNICALL
-Java_com_example_saqrx_CwDecoder_nativeTakeText(JNIEnv* env, jclass, jlong h, jint id) {
+Java_de_dl1kvn_saqlistener_CwDecoder_nativeTakeText(JNIEnv* env, jclass, jlong h, jint id) {
   char buf[1024];
   const int n = cwsk_take_text(reinterpret_cast<void*>(h), id, buf, sizeof(buf));
   return env->NewStringUTF(std::string(buf, n).c_str());
 }
 
 JNI_FN(error) jstring JNICALL
-Java_com_example_saqrx_CwDecoder_nativeLastError(JNIEnv* env, jclass) {
+Java_de_dl1kvn_saqlistener_CwDecoder_nativeLastError(JNIEnv* env, jclass) {
   char buf[512];
   const int n = cwsk_last_error(buf, sizeof(buf));
   return env->NewStringUTF(std::string(buf, n).c_str());

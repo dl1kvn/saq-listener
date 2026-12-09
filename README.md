@@ -43,6 +43,9 @@ Deutsche Oberfläche: in der App oben auf „EN“ tippen.
 flutter build apk --release --split-per-abi
 ```
 
+Release signing: put a `key.properties` (storeFile, storePassword, keyAlias, keyPassword) into
+`android/`; without it release builds are signed with the debug key.
+
 On the first build CMake downloads the `onnxruntime-android` AAR (1.20.0) for its headers.
 DSP tests: `cd android && ./gradlew :app:testDebugUnitTest`
 

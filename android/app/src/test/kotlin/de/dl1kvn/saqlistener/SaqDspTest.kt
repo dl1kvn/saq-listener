@@ -1,4 +1,4 @@
-package com.example.saqrx
+package de.dl1kvn.saqlistener
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

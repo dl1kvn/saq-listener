@@ -1,4 +1,4 @@
-package com.example.saqrx
+package de.dl1kvn.saqlistener
 
 import android.annotation.SuppressLint
 import android.app.Activity

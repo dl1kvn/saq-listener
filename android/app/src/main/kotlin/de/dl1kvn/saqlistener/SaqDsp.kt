@@ -10,7 +10,7 @@
  *   -> interpolation by 4 -> 48 kHz audio
  * Plus a 1024-point Hann-windowed FFT of the raw input for the spectrum view.
  */
-package com.example.saqrx
+package de.dl1kvn.saqlistener
 
 import kotlin.math.PI
 import kotlin.math.abs

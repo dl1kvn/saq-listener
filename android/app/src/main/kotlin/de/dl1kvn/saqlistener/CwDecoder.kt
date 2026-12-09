@@ -1,4 +1,4 @@
-package com.example.saqrx
+package de.dl1kvn.saqlistener
 
 import android.content.Context
 import java.io.File
