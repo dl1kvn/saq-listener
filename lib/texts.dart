@@ -2,7 +2,7 @@ const helpText = '''ABSTIMMEN
 • Im Spektrum waagerecht wischen: verschiebt Oszillator (LO) und Durchlassbereich.
 • Doppeltippen ins Spektrum: legt die Filtermitte auf diese Frequenz.
 • Schrittknöpfe ±1 Hz, ±10 Hz, ±100 Hz, ±1 kHz.
-• Lupe oben: zoomt den angezeigten Bereich (19 / 9,5 / 4,75 / 2,4 kHz breit).
+• Lupe im Spektrum: zoomt den angezeigten Bereich (19 / 9,5 / 4,75 / 2,4 kHz breit).
 
 FILTER
 300 Hz (schmal), 1000 Hz (mittel) und 2400 Hz (breit). Die Filter 300 Hz und 1000 Hz liegen um eine Tonhöhe von 700 Hz (CW), das 2400-Hz-Filter um 1500 Hz. Empfangen wird das obere Seitenband (USB).
@@ -28,7 +28,7 @@ CW-DECODER UND WASSERFALL
 Der Schalter „CW-Decoder“ lädt ein neuronales Netz (DeepCW), das das empfangene Morsesignal mitliest. Es folgt automatisch der stärksten Linie im Filter und schreibt etwa 2 Sekunden hinterher. Unter dem Spektrum läuft ein Wasserfall (abschaltbar im Menü). Ohne Antenne kannst du im Menü das Testsignal „VVV DE SAQ“ auf 17,2 kHz einschalten.
 
 SPRACHE, HELL UND DUNKEL
-EN/DE oben schaltet die Sprache um, Sonne/Mond zwischen hellem und dunklem Design.
+EN | DE oben schaltet die Sprache um, Sonne/Mond zwischen hellem und dunklem Design.
 
 HINTERGRUND-EMPFANG
 Nach dem Start läuft der Empfang auch bei ausgeschaltetem Bildschirm oder in anderen Apps weiter. Eine Benachrichtigung zeigt die Frequenz. Mit „Stopp“ in der Benachrichtigung oder in der App beendest du den Empfang. Wenn das Gerät Apps im Hintergrund stoppt, nimm SAQ Listener in den Akku-Einstellungen von der Optimierung aus.
@@ -53,7 +53,7 @@ const helpTextEn = '''TUNING
 • Swipe horizontally in the spectrum: moves the oscillator (LO) and the passband.
 • Double-tap the spectrum: puts the filter centre on that frequency.
 • Step buttons ±1 Hz, ±10 Hz, ±100 Hz, ±1 kHz.
-• Magnifier at the top: zooms the displayed range (19 / 9.5 / 4.75 / 2.4 kHz wide).
+• Magnifier in the spectrum: zooms the displayed range (19 / 9.5 / 4.75 / 2.4 kHz wide).
 
 FILTERS
 300 Hz (narrow), 1000 Hz (medium) and 2400 Hz (wide). The 300 Hz and 1000 Hz filters are centred on a 700 Hz tone (CW), the 2400 Hz filter on 1500 Hz. The receiver uses the upper sideband (USB).
@@ -79,7 +79,7 @@ CW DECODER AND WATERFALL
 The "CW decoder" switch loads a neural network (DeepCW) that copies the received Morse signal. It automatically follows the strongest line in the filter and lags about 2 seconds behind. Below the spectrum runs a waterfall (can be switched off in the menu). Without an antenna you can switch on the test signal "VVV DE SAQ" on 17.2 kHz in the menu.
 
 LANGUAGE, LIGHT AND DARK
-EN/DE at the top switches the language, sun/moon switches between the light and dark design.
+EN | DE at the top switches the language, sun/moon switches between the light and dark design.
 
 BACKGROUND RECEPTION
 After starting, reception continues with the screen off or in other apps. A notification shows the frequency. "Stop" in the notification or in the app ends reception. If your device stops apps in the background, exclude SAQ Listener from battery optimisation.

@@ -69,16 +69,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: toggleLang,
-              style: TextButton.styleFrom(
-                foregroundColor: c.text,
-                minimumSize: const Size(44, 40),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                textStyle: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
-              ),
-              child: Text(isDe ? 'DE' : 'EN'),
-            ),
+            const _LangSwitch(),
             IconButton(
               tooltip: dark ? tr('Heller Modus', 'Light mode') : tr('Dunkler Modus', 'Dark mode'),
               icon: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
@@ -280,6 +271,49 @@ String _fmtHz(double hz) {
     b.write(s[i]);
   }
   return b.toString();
+}
+
+/// EN | DE, both always visible, the active one highlighted.
+class _LangSwitch extends StatelessWidget {
+  const _LangSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Palette.of(context);
+    Widget seg(String code) {
+      final on = appLang.value == code;
+      return InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: on ? null : toggleLang,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: on ? c.mint : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(code.toUpperCase(),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+                color: on ? Theme.of(context).colorScheme.onPrimary : c.textDim,
+              )),
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c.outline),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('en'), seg('de')]),
+    );
+  }
 }
 
 /// Large frequency readout with status and small info chips.
