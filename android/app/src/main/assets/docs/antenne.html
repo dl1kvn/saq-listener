@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAQ Listener Antennenanschluss</title>
+<meta name="claude:search" content="Anschlussskizze für eine VLF-Langdrahtantenne oder eine abgestimmte Rahmenantenne (Loop) oder Ferritstabantenne mit Koppelwicklung am Headset-Eingang eines Android-Tablets oder Smartphones. Zeigt Schaltpläne mit Vorwiderstand, antiparallelen Schutzdioden, Koppelkondensator und Widerstand zur Headset-Erkennung, die Belegung eines vierpoligen 3,5-mm-Klinkensteckers nach CTIA, eine Teileliste und die passenden Einstellungen in der App SAQ Listener. Gestaltet wie ein technisches Zeichenblatt mit Raster.">
+<style>
+/* VOICE: sachlich, werkstattnah, ein Bastler erklärt dem anderen
+   IDEA: ein technisches Zeichenblatt mit Raster und Schriftfeld
+   PICTURE: der Schaltplan Antenne -> Schutz -> Koppel-C -> Klinkenstecker, groß
+   COLOUR and TYPE: weißes Blatt / Nacht-Blau, Tinte, Signal rot, Masse petrol; IBM Plex Sans + Condensed
+   LAYOUT: Titel, Schaltplan über die volle Breite, dann Stecker + Schritte, Teile, Hinweise */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#16202a,#e6edf3);--mute:light-dark(#5b6873,#9fb0bd);
+--grid:light-dark(#e8eef2,#1a2632);--sig:light-dark(#c8322b,#ff6b5e);--gnd:light-dark(#00737a,#3cc7cf);--card:light-dark(#f5f8fa,#152230);--line:light-dark(#d5dee4,#2a3a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 clamp(30px,4.2vw,46px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:600 22px/1.2 "IBM Plex Sans Condensed",sans-serif;margin:0 0 12px}
+.lead{max-width:68ch;margin:0;color:var(--mute);font-size:17px}
+.sheet{margin-top:22px;border:1.5px solid var(--ink);border-radius:4px;padding:clamp(8px,2vw,22px);
+background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto;color:var(--ink);font-family:"IBM Plex Sans Condensed",sans-serif}
+figcaption{margin-top:10px;font-size:14px;color:var(--mute);max-width:80ch}
+.titleblock{display:flex;flex-wrap:wrap;margin-top:14px;border:1.5px solid var(--ink);font-size:13px}
+.titleblock div{flex:1 1 160px;padding:6px 10px;border-right:1px solid var(--line)}
+.titleblock div:last-child{border-right:0}
+.titleblock b{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol{margin:0;padding-left:1.3em}ol li{margin-bottom:8px}
+.k{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:400}
+td:first-child{white-space:nowrap;font-weight:600}
+.note{background:var(--card);border-left:4px solid var(--sig);padding:14px 18px;border-radius:0 4px 4px 0;margin-top:18px}
+.note.g{border-left-color:var(--gnd)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.sig{color:var(--sig);font-weight:600}.gnd{color:var(--gnd);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>VLF-Antenne an den Headset-Eingang</h1>
+<p class="lead">Vier Bauteile zwischen Antenne und 4-poligem Klinkenstecker schützen den Eingang, trennen die Mikrofonspannung ab und lassen das Gerät ein Headset erkennen. Dann empfängt SAQ Listener die Antenne statt des eingebauten Mikrofons. Vier Varianten: <a href="#langdraht">Langdraht</a>, <a href="#loop">abgestimmte Loop</a>, die in der Stadt meist ruhiger empfängt, <a href="#ferrit">Ferritantenne</a>, klein und tragbar, und <a href="#erde">Erdantenne</a>, ein langer Draht auf dem Boden.</p>
+
+<h2 id="langdraht" style="margin-top:22px">Variante 1: Langdraht</h2>
+<div class="sheet" style="margin-top:8px">
+<figure>
+<svg viewBox="0 0 920 390" role="img" aria-label="Schaltplan: Antenne über R1 1 Kilo-Ohm auf Knoten A, dort zwei antiparallele Dioden nach Masse, dann C1 470 Nanofarad zum Mikrofon-Kontakt des Steckers, dort R2 2,2 Kilo-Ohm nach Masse. Masse geht an Ring 2 des Steckers und optional an Erde.">
+<defs>
+<marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="currentColor"/></marker>
+</defs>
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- antenna -->
+  <g style="stroke:var(--sig)">
+    <path d="M70 110V50M70 50L48 20M70 50L92 20M70 50V16"/>
+    <path d="M70 110H150M220 110H470M482 110H760"/>
+  </g>
+  <!-- R1 -->
+  <rect x="150" y="100" width="70" height="20" stroke="currentColor"/>
+  <!-- diodes branch -->
+  <path d="M330 110V150M290 150H370M290 150V203M290 225V280M370 150V205M370 227V280M290 280H370M330 280V320" stroke="currentColor"/>
+  <path d="M278 203H302L290 225Z M278 225H302" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M358 227H382L370 205Z M358 205H382" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <!-- C1 -->
+  <path d="M470 92V128M482 92V128" stroke="currentColor" stroke-width="3"/>
+  <!-- R2 -->
+  <path d="M600 110V180M600 250V320" stroke="currentColor"/>
+  <rect x="590" y="180" width="20" height="70" stroke="currentColor"/>
+  <!-- ground bus + earth -->
+  <g style="stroke:var(--gnd)">
+    <path d="M70 320H760"/>
+    <path d="M70 320V342M50 342H90M57 350H83M64 358H76"/>
+  </g>
+  <!-- plug block -->
+  <rect x="760" y="70" width="146" height="290" rx="8" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M760 180H790M760 232H790" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+</g>
+<g fill="currentColor">
+  <circle cx="330" cy="110" r="4.5"/><circle cx="600" cy="110" r="4.5"/>
+  <circle cx="330" cy="320" r="4.5"/><circle cx="600" cy="320" r="4.5"/>
+  <circle cx="760" cy="110" r="4" style="fill:var(--sig)"/><circle cx="760" cy="320" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="104" y="30" font-weight="600">Antenne</text>
+  <text x="104" y="47" font-size="12" style="fill:var(--mute)">Langdraht 5–30 m</text>
+  <text x="185" y="90" text-anchor="middle" font-weight="600">R1 1 kΩ</text>
+  <text x="340" y="100" font-size="12" style="fill:var(--mute)">A</text>
+  <text x="270" y="212" text-anchor="end" font-weight="600">D1</text>
+  <text x="270" y="228" text-anchor="end" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="392" y="212" font-weight="600">D2</text>
+  <text x="392" y="228" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="330" y="304" text-anchor="middle" font-size="12" style="fill:var(--mute)" dx="58">begrenzt auf ±0,6 V</text>
+  <text x="476" y="80" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="476" y="148" text-anchor="middle" font-size="12" style="fill:var(--mute)">Folie</text>
+  <text x="600" y="88" text-anchor="middle" font-size="12" style="fill:var(--mute)">≈ 2 V vom Gerät</text>
+  <text x="620" y="210" font-weight="600">R2 2,2 kΩ</text>
+  <text x="620" y="227" font-size="12" style="fill:var(--mute)">Headset-Erkennung</text>
+  <text x="98" y="352" font-size="12" style="fill:var(--gnd)">Erde (optional)</text>
+  <text x="833" y="58" text-anchor="middle" font-weight="600">4-pol. Stecker</text>
+  <text x="772" y="106" font-weight="600" style="fill:var(--sig)">Schaft</text>
+  <text x="772" y="124" font-size="12">Mikrofon</text>
+  <text x="798" y="176" font-weight="600">Spitze</text>
+  <text x="798" y="194" font-size="12" style="fill:var(--mute)">links</text>
+  <text x="798" y="228" font-weight="600">Ring 1</text>
+  <text x="798" y="246" font-size="12" style="fill:var(--mute)">rechts</text>
+  <text x="772" y="316" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="772" y="334" font-size="12">Masse</text>
+</g>
+</svg>
+<figcaption>Rot ist der Signalweg, petrol die Masse. Die Dioden sitzen vor C1, sonst würde die Mikrofonspannung des Geräts sie aufsteuern. R2 gaukelt dem Gerät ein Headset-Mikrofon vor. Spitze und Ring 1 bleiben frei (oder gehen an eine Kopfhörerbuchse, siehe unten).</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Projekt</b>SAQ Listener · VLF-Empfang 17,2 kHz</div>
+  <div><b>Gerät</b>Headset-Buchse 3,5 mm, Belegung CTIA</div>
+  <div><b>App läuft auf</b>Galaxy Tab Active3, OnePlus Nord 2 (mit Adapter)</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="loop" style="padding-top:0"><div class="wrap">
+<h2>Variante 2: Abgestimmte Loop mit Koppelschleife</h2>
+<p class="lead" style="font-size:16px">Die Rahmenantenne nimmt das magnetische Feld auf und ist darum unempfindlicher gegen die elektrischen Störungen im Haus. Hauptwicklung und Kondensator C<sub>T</sub> bilden einen Schwingkreis auf 17,2 kHz. Die Koppelschleife trennt ihn galvanisch ab und passt ihn an den niederohmigen Mikrofon-Eingang an.</p>
+<div class="sheet" style="margin-top:14px">
+<figure>
+<svg viewBox="0 0 920 400" role="img" aria-label="Schaltplan Loop: Hauptwicklung mit Abstimmkondensator CT als Schwingkreis, darin eine Koppelschleife. Deren eines Ende geht über R1 100 Ohm, antiparallele Dioden nach Masse und C1 470 Nanofarad an den Mikrofon-Kontakt, dort R2 2,2 Kilo-Ohm nach Masse. Das andere Ende geht an Masse, Ring 2 des Steckers.">
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M140 280H40V40H280V280H180M140 288H32V32H288V288H180M140 296H24V24H296V296H180" stroke="currentColor" stroke-width="1.6"/>
+  <path d="M140 280V330H156M180 280V330H164" stroke="currentColor"/>
+  <path d="M156 314V346M164 314V346" stroke="currentColor" stroke-width="3"/>
+  <path d="M140 356L180 304M180 304L170 306M180 304L178 314" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M200 150V112H120V208H200V170M200 150H330M200 170H310" style="stroke:var(--sig)" stroke-width="2.2"/>
+  <path d="M206 150V106H114V214H206V170" style="stroke:var(--sig)" stroke-width="1.4"/>
+  <path d="M330 150H380M440 150H610M622 150H800" style="stroke:var(--sig)"/>
+  <rect x="380" y="140" width="60" height="20" stroke="currentColor"/>
+  <path d="M520 150V190M480 190H560M480 190V243M480 265V300M560 190V245M560 267V300M480 300H560M520 300V340" stroke="currentColor"/>
+  <path d="M468 243H492L480 265Z M468 265H492" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M548 267H572L560 245Z M548 245H572" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M610 132V168M622 132V168" stroke="currentColor" stroke-width="3"/>
+  <path d="M720 150V210M720 280V340" stroke="currentColor"/>
+  <rect x="710" y="210" width="20" height="70" stroke="currentColor"/>
+  <path d="M310 170V340H800" style="stroke:var(--gnd)"/>
+  <rect x="800" y="110" width="110" height="260" rx="8" stroke="currentColor" stroke-width="1.5"/>
+</g>
+<g fill="currentColor">
+  <circle cx="520" cy="150" r="4.5"/><circle cx="720" cy="150" r="4.5"/>
+  <circle cx="520" cy="340" r="4.5"/><circle cx="720" cy="340" r="4.5"/>
+  <circle cx="800" cy="150" r="4" style="fill:var(--sig)"/><circle cx="800" cy="340" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="160" y="14" text-anchor="middle" font-weight="600">Hauptwicklung L</text>
+  <text x="160" y="56" text-anchor="middle" font-size="12" style="fill:var(--mute)">z. B. 10 mH, viele Windungen</text>
+  <text x="160" y="236" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--sig)">Koppelschleife</text>
+  <text x="160" y="252" text-anchor="middle" font-size="12" style="fill:var(--mute)">1/10–1/4 der Windungen</text>
+  <text x="196" y="335" font-weight="600">C<tspan font-size="10" dy="3">T</tspan></text>
+  <text x="196" y="352" font-size="12" style="fill:var(--mute)">≈ 8,6 nF</text>
+  <text x="196" y="367" font-size="12" style="fill:var(--mute)">+ Trimmer</text>
+  <text x="410" y="130" text-anchor="middle" font-weight="600">R1 100 Ω</text>
+  <text x="410" y="178" text-anchor="middle" font-size="12" style="fill:var(--mute)">oder Brücke</text>
+  <text x="460" y="252" text-anchor="end" font-weight="600">D1</text>
+  <text x="460" y="268" text-anchor="end" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="582" y="252" font-weight="600">D2</text>
+  <text x="582" y="268" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="616" y="120" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="720" y="128" text-anchor="middle" font-size="12" style="fill:var(--mute)">≈ 2 V vom Gerät</text>
+  <text x="740" y="240" font-weight="600">R2</text>
+  <text x="740" y="256" font-size="12">2,2 kΩ</text>
+  <text x="812" y="146" font-weight="600" style="fill:var(--sig)">Schaft</text>
+  <text x="812" y="164" font-size="12">Mikrofon</text>
+  <text x="812" y="336" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="812" y="354" font-size="12">Masse</text>
+  <text x="330" y="364" font-size="12" style="fill:var(--gnd)">keine Erde nötig</text>
+</g>
+</svg>
+<figcaption>Schwingkreis links, Anschluss rechts wie bei Variante 1. C1 ist hier Pflicht, weil die Koppelschleife für Gleichstrom ein Kurzschluss ist und sonst die Mikrofonspannung kurzschließen würde. R1 ist klein oder entfällt, weil die Schleife niederohmig ist.</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Resonanz</b>f = 1 / (2π·√(L·C<sub>T</sub>))</div>
+  <div><b>Beispiele für 17,2 kHz</b>10 mH ↔ 8,6 nF · 1 mH ↔ 86 nF</div>
+  <div><b>Bandbreite</b>≈ 17 200 Hz / Q, bei Q 30 rund 600 Hz</div>
+</div>
+</div>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h2>Abstimmen und ausrichten</h2>
+<ol>
+<li>App starten, Eingang <span class="k">Headset (Klinke)</span>, Filter <span class="k">2400 Hz</span>. Im Spektrum erscheint ein Rauschbuckel an der Resonanz des Schwingkreises.</li>
+<li>C<sub>T</sub> verändern, bis der Buckel auf 17,2 kHz liegt. Mehr Kapazität verschiebt ihn nach unten, weniger nach oben.</li>
+<li>Die Rahmenebene zeigt beim stärksten Signal zum Sender (Grimeton liegt von Deutschland aus grob im Norden). Quer dazu liegt die Nullstelle. Dreh zuerst Störer weg, das bringt oft mehr.</li>
+<li>Koppelschleife anpassen: Windungen zu- oder abwickeln, bis das Rauschen am höchsten über dem Grundrauschen der App steht, ohne dass der Buckel stark breiter wird.</li>
+</ol>
+</div>
+<div>
+<h2>Bauhinweise</h2>
+<table class="stack">
+<thead><tr><th>Teil</th><th>Wert</th><th>Hinweis</th></tr></thead>
+<tbody>
+<tr><td>Rahmen</td><td>ab ca. 1 m Kante</td><td>Holz oder Kunststoff, kein Metall im Rahmen. Fläche bringt mehr als Windungen.</td></tr>
+<tr><td>Hauptwicklung</td><td>einige 10–100 Wdg.</td><td>Isolierte Litze oder Kupferlackdraht, Induktivität messen oder abschätzen.</td></tr>
+<tr><td>C<sub>T</sub></td><td>Folie + Trimmer</td><td>Fester Folienkondensator plus umschaltbare kleine Werte zum Feinabstimmen. Stabil, kein Keramik-Typ mit großem Temperaturgang.</td></tr>
+<tr><td>Koppelschleife</td><td>1/10–1/4 Wdg.</td><td>In der Ebene der Hauptwicklung, gern kleiner als der Rahmen.</td></tr>
+<tr><td>R1, D1/D2, C1, R2</td><td>wie Variante 1</td><td>R1 nur 100 Ω oder gebrückt.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="ferrit" style="padding-top:0"><div class="wrap">
+<h2>Variante 3: Ferritantenne</h2>
+<p class="lead" style="font-size:16px">Ein Ferritstab bündelt das magnetische Feld wie eine sehr kleine Loop. Hauptwicklung und C<sub>T</sub> bilden wieder einen Schwingkreis auf 17,2 kHz, eine kleine Koppelwicklung auf demselben Stab führt zum Headset-Eingang. Die Schaltung rechts ist dieselbe wie bei der Loop.</p>
+<div class="sheet" style="margin-top:14px">
+<figure>
+<svg viewBox="0 0 920 360" role="img" aria-label="Schaltplan Ferritantenne: Ferritstab mit Hauptwicklung und Abstimmkondensator CT als Schwingkreis, am Stabende eine Koppelwicklung. Ihr eines Ende geht über R1 100 Ohm, antiparallele Dioden nach Masse und C1 470 Nanofarad an den Mikrofon-Kontakt, dort R2 2,2 Kilo-Ohm nach Masse; das andere Ende an Masse, Ring 2.">
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="40" y="122" width="340" height="36" rx="18" style="fill:var(--card)" stroke="currentColor" stroke-width="1.5"/>
+  <g stroke="currentColor" stroke-width="1.8"><ellipse cx="100" cy="140" rx="5" ry="26"/><ellipse cx="114" cy="140" rx="5" ry="26"/><ellipse cx="128" cy="140" rx="5" ry="26"/><ellipse cx="142" cy="140" rx="5" ry="26"/><ellipse cx="156" cy="140" rx="5" ry="26"/><ellipse cx="170" cy="140" rx="5" ry="26"/><ellipse cx="184" cy="140" rx="5" ry="26"/><ellipse cx="198" cy="140" rx="5" ry="26"/><ellipse cx="212" cy="140" rx="5" ry="26"/><ellipse cx="226" cy="140" rx="5" ry="26"/><ellipse cx="240" cy="140" rx="5" ry="26"/><ellipse cx="254" cy="140" rx="5" ry="26"/><ellipse cx="268" cy="140" rx="5" ry="26"/><ellipse cx="282" cy="140" rx="5" ry="26"/><ellipse cx="296" cy="140" rx="5" ry="26"/></g>
+  <path d="M100 166V230H190M296 166V230H202" stroke="currentColor"/>
+  <path d="M190 214V246M202 214V246" stroke="currentColor" stroke-width="3"/>
+  <path d="M176 256L216 204M216 204L206 206M216 204L214 214" stroke="currentColor" stroke-width="1.5"/>
+  <g style="stroke:var(--sig)" stroke-width="2.2"><ellipse cx="322" cy="140" rx="5" ry="26"/><ellipse cx="334" cy="140" rx="5" ry="26"/><ellipse cx="346" cy="140" rx="5" ry="26"/></g>
+  <path d="M322 114V90H420M480 90H630M642 90H800" style="stroke:var(--sig)"/>
+  <rect x="420" y="80" width="60" height="20" stroke="currentColor"/>
+  <path d="M540 90V130M500 130H580M500 130V165M500 187V250M580 130V167M580 189V250M500 250H580M540 250V300" stroke="currentColor"/>
+  <path d="M488 165H512L500 187Z M488 187H512" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M568 189H592L580 167Z M568 167H592" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M630 72V108M642 72V108" stroke="currentColor" stroke-width="3"/>
+  <path d="M730 90V150M730 220V300" stroke="currentColor"/>
+  <rect x="720" y="150" width="20" height="70" stroke="currentColor"/>
+  <path d="M346 166V300H800" style="stroke:var(--gnd)"/>
+  <rect x="800" y="50" width="110" height="280" rx="8" stroke="currentColor" stroke-width="1.5"/>
+</g>
+<g fill="currentColor">
+  <circle cx="540" cy="90" r="4.5"/><circle cx="730" cy="90" r="4.5"/>
+  <circle cx="540" cy="300" r="4.5"/><circle cx="730" cy="300" r="4.5"/>
+  <circle cx="800" cy="90" r="4" style="fill:var(--sig)"/><circle cx="800" cy="300" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="40" y="80" font-weight="600">Ferritstab (MnZn)</text>
+  <text x="40" y="97" font-size="12" style="fill:var(--mute)">z. B. 200 × 10 mm, gern mehrere gebündelt</text>
+  <text x="100" y="282" font-size="12" font-weight="600">Hauptwicklung</text>
+  <text x="100" y="298" font-size="12" style="fill:var(--mute)">z. B. 50 mH</text>
+  <text x="226" y="236" font-weight="600">C<tspan font-size="10" dy="3">T</tspan></text>
+  <text x="226" y="253" font-size="12" style="fill:var(--mute)">≈ 1,7 nF</text>
+  <text x="226" y="268" font-size="12" style="fill:var(--mute)">+ Trimmer</text>
+  <text x="356" y="196" font-size="12" font-weight="600" style="fill:var(--sig)">Koppelwicklung</text>
+  <text x="356" y="212" font-size="12" style="fill:var(--mute)">wenige % der Wdg.</text>
+  <text x="450" y="70" text-anchor="middle" font-weight="600">R1 100 Ω</text>
+  <text x="480" y="176" text-anchor="end" font-weight="600">D1</text>
+  <text x="602" y="176" font-weight="600">D2</text>
+  <text x="602" y="192" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="636" y="60" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="750" y="182" font-weight="600">R2</text>
+  <text x="750" y="198" font-size="12">2,2 kΩ</text>
+  <text x="812" y="86" font-weight="600" style="fill:var(--sig)">Schaft</text>
+  <text x="812" y="104" font-size="12">Mikrofon</text>
+  <text x="812" y="296" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="812" y="314" font-size="12">Masse</text>
+</g>
+</svg>
+<figcaption>Wie die Loop, nur kompakt: Stab, Hauptwicklung und C<sub>T</sub> bilden den Schwingkreis, die Koppelwicklung sitzt am Stabende. Die Ferritantenne empfängt am besten, wenn der Stab <b>quer</b> zur Richtung zum Sender liegt. Für SAQ heißt das von Deutschland aus etwa Ost–West. Zeigt der Stab auf den Sender, liegt dort die Nullstelle.</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Beispiele für 17,2 kHz</b>50 mH ↔ 1,7 nF · 20 mH ↔ 4,3 nF</div>
+  <div><b>Ausrichtung</b>Stab quer zum Sender, etwa Ost–West</div>
+  <div><b>Abstand</b>mindestens 1–2 m vom Tablet, Netzteil, Bildschirm</div>
+</div>
+</div>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h2>Ferrit, Loop oder Draht?</h2>
+<ul style="margin:0;padding-left:1.2em">
+<li style="margin-bottom:8px"><span class="k">Ferrit:</span> klein, tragbar, auch drinnen und auf dem Balkon, Störer lassen sich durch Drehen ausblenden. Die wirksame Fläche ist aber klein: Das Signal ist deutlich schwächer als bei einer großen Loop.</li>
+<li style="margin-bottom:8px"><span class="k">Loop:</span> mehr Signal durch die große Fläche, ebenso störarm, aber sperrig.</li>
+<li><span class="k">Langdraht:</span> am meisten Signal und das ganze Panorama, dafür am störanfälligsten.</li>
+</ul>
+<div class="note" style="margin-top:14px">
+<p><span class="k">Ehrlich gesagt:</span> Für SAQ in mehreren hundert Kilometern Entfernung reicht eine Ferritantenne direkt am Headset-Eingang vermutlich nur knapp. Hilft das Abstimmen nicht, ist ein rauscharmer Vorverstärker (z. B. JFET oder Operationsverstärker) zwischen Koppelwicklung und Eingang der nächste Schritt.</p>
+</div>
+</div>
+<div>
+<h2>Bauhinweise</h2>
+<table class="stack">
+<thead><tr><th>Teil</th><th>Wert</th><th>Hinweis</th></tr></thead>
+<tbody>
+<tr><td>Stab</td><td>MnZn, möglichst lang</td><td>Für 17 kHz hochpermeables MnZn-Material (z. B. alte Langwellenstäbe). Mittelwellenstäbe aus NiZn gehen auch, bringen aber weniger.</td></tr>
+<tr><td>Hauptwicklung</td><td>einige 100 Wdg.</td><td>Kupferlackdraht oder HF-Litze, über die Stabmitte verteilt. Induktivität messen.</td></tr>
+<tr><td>C<sub>T</sub></td><td>Folie + Trimmer</td><td>Wie bei der Loop: fester Folienkondensator plus kleine Werte zum Feinabstimmen.</td></tr>
+<tr><td>Koppelwicklung</td><td>wenige % der Wdg.</td><td>Am Stabende, verschiebbar: Weiter zur Mitte koppelt stärker.</td></tr>
+<tr><td>Abstimmen</td><td>wie bei der Loop</td><td>Rauschbuckel im Spektrum mit C<sub>T</sub> auf 17,2 kHz schieben.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="erde" style="padding-top:0"><div class="wrap">
+<h2>Variante 4: Erdantenne (Draht auf dem Boden)</h2>
+<p class="lead" style="font-size:16px">Ein isolierter Draht von etwa 150 m liegt auf dem Boden, zeigt Richtung SAQ und ist an beiden Enden geerdet. Weil der Boden nicht ideal leitet, ist die Bodenwelle von SAQ leicht nach vorn geneigt. Das erzeugt dicht über dem Boden ein schwaches waagerechtes Feld in Ausbreitungsrichtung. Zwischen den beiden Erdspießen entsteht dadurch eine kleine Spannung. Die Schaltung ist dieselbe wie beim Langdraht.</p>
+<div class="sheet" style="margin-top:14px">
+<figure>
+<svg viewBox="0 0 920 390" role="img" aria-label="Schaltplan Erdantenne: isolierter Draht von etwa 150 Metern auf dem Boden Richtung SAQ. Am fernen Ende über RT 0,5 bis 1 Kilo-Ohm an einen Erdspieß, am nahen Ende über R1 1 Kilo-Ohm, antiparallele Dioden und C1 470 Nanofarad an den Mikrofon-Kontakt, dort R2 2,2 Kilo-Ohm nach Masse. Die Masse geht an einen zweiten Erdspieß und an Ring 2.">
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30 320H450" stroke="currentColor" stroke-width="1.5"/>
+  <g stroke="currentColor" stroke-width="1" opacity=".45"><path d="M46 322l-12 14"/><path d="M62 322l-12 14"/><path d="M78 322l-12 14"/><path d="M94 322l-12 14"/><path d="M110 322l-12 14"/><path d="M126 322l-12 14"/><path d="M142 322l-12 14"/><path d="M158 322l-12 14"/><path d="M174 322l-12 14"/><path d="M190 322l-12 14"/><path d="M206 322l-12 14"/><path d="M222 322l-12 14"/><path d="M238 322l-12 14"/><path d="M254 322l-12 14"/><path d="M270 322l-12 14"/><path d="M286 322l-12 14"/><path d="M302 322l-12 14"/><path d="M318 322l-12 14"/><path d="M334 322l-12 14"/><path d="M350 322l-12 14"/><path d="M366 322l-12 14"/><path d="M382 322l-12 14"/><path d="M398 322l-12 14"/><path d="M414 322l-12 14"/><path d="M430 322l-12 14"/></g>
+  <path d="M60 312H80M120 312H214M232 312H370V90H420M480 90H630M642 90H800" style="stroke:var(--sig)"/>
+  <path d="M208 300l10 24M226 300l10 24" stroke="currentColor" stroke-width="1.5"/>
+  <rect x="80" y="304" width="40" height="16" stroke="currentColor" style="fill:var(--card)"/>
+  <path d="M60 312V350L54 340M60 350L66 340" stroke="currentColor" stroke-width="2.5"/>
+  <path d="M400 300V350L394 340M400 350L406 340" style="stroke:var(--gnd)" stroke-width="2.5"/>
+  <rect x="420" y="80" width="60" height="20" stroke="currentColor"/>
+  <path d="M540 90V130M500 130H580M500 130V165M500 187V250M580 130V167M580 189V250M500 250H580M540 250V300" stroke="currentColor"/>
+  <path d="M488 165H512L500 187Z M488 187H512" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M568 189H592L580 167Z M568 167H592" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M630 72V108M642 72V108" stroke="currentColor" stroke-width="3"/>
+  <path d="M730 90V150M730 220V300" stroke="currentColor"/>
+  <rect x="720" y="150" width="20" height="70" stroke="currentColor"/>
+  <path d="M400 300H800" style="stroke:var(--gnd)"/>
+  <rect x="800" y="50" width="110" height="280" rx="8" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M190 250H60M60 250l12-7M60 250l12 7" stroke="currentColor" stroke-width="1.5"/>
+</g>
+<g fill="currentColor">
+  <circle cx="540" cy="90" r="4.5"/><circle cx="730" cy="90" r="4.5"/>
+  <circle cx="540" cy="300" r="4.5"/><circle cx="730" cy="300" r="4.5"/>
+  <circle cx="800" cy="90" r="4" style="fill:var(--sig)"/><circle cx="800" cy="300" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="60" y="236" font-size="12" font-weight="600">Richtung SAQ (etwa N bis NNO)</text>
+  <text x="150" y="296" font-size="12" font-weight="600" style="fill:var(--sig)">isolierter Draht, ≈ 150 m</text>
+  <text x="150" y="281" font-size="12" style="fill:var(--mute)">liegt auf dem Boden</text>
+  <text x="100" y="296" text-anchor="middle" font-size="12" font-weight="600">R<tspan font-size="10" dy="3">T</tspan></text>
+  <text x="100" y="372" text-anchor="middle" font-size="12" style="fill:var(--mute)">Erdspieß fern</text>
+  <text x="100" y="386" text-anchor="middle" font-size="11" style="fill:var(--mute)">R<tspan font-size="9" dy="2">T</tspan><tspan dy="-2"> 0,5–1 kΩ, optional</tspan></text>
+  <text x="400" y="372" text-anchor="middle" font-size="12" style="fill:var(--mute)">Erdspieß nah (Masse)</text>
+  <text x="450" y="70" text-anchor="middle" font-weight="600">R1 1 kΩ</text>
+  <text x="480" y="176" text-anchor="end" font-weight="600">D1</text>
+  <text x="602" y="176" font-weight="600">D2</text>
+  <text x="602" y="192" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="636" y="60" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="750" y="182" font-weight="600">R2</text>
+  <text x="750" y="198" font-size="12">2,2 kΩ</text>
+  <text x="812" y="86" font-weight="600" style="fill:var(--sig)">Schaft</text>
+  <text x="812" y="104" font-size="12">Mikrofon</text>
+  <text x="812" y="296" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="812" y="314" font-size="12">Masse</text>
+</g>
+</svg>
+<figcaption>Der Draht liegt in Richtung SAQ, quer dazu nimmt er fast nichts auf. Welches Ende zum Sender zeigt, ist egal. Mit 150 m ist der Draht für 17,2 kHz (Wellenlänge etwa 17 km) sehr kurz: Er richtet nicht wie eine Beverage-Antenne auf Kurzwelle, er empfängt nur bevorzugt längs zur Drahtrichtung.</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Länge</b>so lang wie möglich, 100–300 m; die Spannung wächst mit der Länge</div>
+  <div><b>Ausrichtung</b>Richtung Grimeton, von Deutschland aus etwa Nord bis Nordnordost</div>
+  <div><b>Erdung</b>je ein Erdspieß ≥ 1 m, feuchter Boden hilft</div>
+</div>
+</div>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h2>Was du erwarten kannst</h2>
+<ul style="margin:0;padding-left:1.2em">
+<li style="margin-bottom:8px"><span class="k">Ruhig:</span> Der Draht liegt im Boden-„Schatten“ und nimmt weniger örtliche Störungen von Haus, Netzteilen und Leuchten auf als ein hoch hängender Draht.</li>
+<li style="margin-bottom:8px"><span class="k">Schwach:</span> Das Nutzsignal ist deutlich kleiner als beim erhöhten Langdraht. Ob es ohne Vorverstärker reicht, zeigt nur der Versuch.</li>
+<li><span class="k">Einfach:</span> Draht ausrollen, zwei Erdspieße setzen, fertig. Gut auch für einen Test auf einer Wiese oder einem Feld.</li>
+</ul>
+<div class="note" style="margin-top:14px">
+<p><span class="k">Tipp:</span> Leg den Draht probeweise einmal längs und einmal quer zur Richtung nach SAQ. Bleibt die Linie bei 17,2 kHz gleich stark, stammt das Signal aus örtlicher Einstreuung und nicht von der Bodenwelle.</p>
+</div>
+</div>
+<div>
+<h2>Bauhinweise</h2>
+<table class="stack">
+<thead><tr><th>Teil</th><th>Wert</th><th>Hinweis</th></tr></thead>
+<tbody>
+<tr><td>Draht</td><td>isoliert, beliebig dünn</td><td>Litze oder Feldkabel. Blanker Draht erdet sich auf der ganzen Länge und bringt dann nichts.</td></tr>
+<tr><td>Erdspieße</td><td>2 Stück, ≥ 1 m</td><td>Kupfer- oder verzinkte Stäbe. Bei trockenem Boden etwas Wasser angießen.</td></tr>
+<tr><td>R<sub>T</sub></td><td>0,5–1 kΩ</td><td>Optional. Ohne R<sub>T</sub> den Draht direkt an den fernen Spieß legen und vergleichen, was ruhiger ist.</td></tr>
+<tr><td>Schaltung</td><td>wie Variante 1</td><td>R1, Dioden, C1, R2 schützen den Eingang und lassen das Headset erkennen.</td></tr>
+<tr><td>Abstand</td><td>&gt; 10 m</td><td>Weg von Zäunen, Erdkabeln, Wasserleitungen und Stromleitungen.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Steckerbelegung (CTIA)</h2>
+<figure>
+<svg viewBox="0 0 640 190" role="img" aria-label="Vierpoliger Klinkenstecker von hinten nach vorne: Schaft ist Mikrofon, Ring 2 ist Masse, Ring 1 ist rechts, Spitze ist links.">
+<g stroke="currentColor" stroke-width="1.5">
+  <rect x="14" y="68" width="150" height="56" rx="10" style="fill:var(--card)"/>
+  <rect x="164" y="78" width="132" height="36" style="fill:var(--sig)" fill-opacity=".85"/>
+  <rect x="296" y="78" width="12" height="36" fill="currentColor"/>
+  <rect x="308" y="78" width="80" height="36" style="fill:var(--gnd)" fill-opacity=".85"/>
+  <rect x="388" y="78" width="12" height="36" fill="currentColor"/>
+  <rect x="400" y="78" width="80" height="36" style="fill:var(--card)"/>
+  <rect x="480" y="78" width="12" height="36" fill="currentColor"/>
+  <path d="M492 78H556Q590 78 600 96Q590 114 556 114H492Z" style="fill:var(--card)"/>
+  <path d="M230 120V146M440 120V146M348 72V46M546 72V46" fill="none"/>
+</g>
+<g font-size="14" fill="currentColor" text-anchor="middle">
+  <text x="89" y="101" font-size="12" style="fill:var(--mute)">Kabel</text>
+  <text x="230" y="164" font-weight="600" style="fill:var(--sig)">Schaft</text>
+  <text x="230" y="181" font-size="12">Mikrofon ← C1, R2</text>
+  <text x="440" y="164" font-weight="600">Ring 1</text>
+  <text x="440" y="181" font-size="12" style="fill:var(--mute)">rechts</text>
+  <text x="348" y="22" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="348" y="38" font-size="12">Masse</text>
+  <text x="546" y="22" font-weight="600">Spitze</text>
+  <text x="546" y="38" font-size="12" style="fill:var(--mute)">links</text>
+</g>
+</svg>
+<figcaption>Samsung, Apple und fast alle neueren Geräte nutzen CTIA. Ältere Nokia- und Sony-Geräte (OMTP) haben Mikrofon und Masse vertauscht.</figcaption>
+</figure>
+
+<div class="note g">
+<p><span class="k">Variante ohne Löten am 4-pol. Stecker:</span> ein Headset-Splitter-Kabel (4-polig auf zwei 3-polige Buchsen, Mikrofon rosa, Kopfhörer grün). Die Schaltung kommt dann an einen normalen 3-poligen Stecker: Signal an die <span class="sig">Spitze</span>, Masse an den <span class="gnd">Schaft</span>, Ring frei. R2 trotzdem einbauen. In die grüne Buchse kommt dein Kopfhörer zum Mithören.</p>
+</div>
+</div>
+
+<div>
+<h2>In Betrieb nehmen</h2>
+<ol>
+<li>Schaltung aufbauen. Kurze Leitungen zwischen den Bauteilen, die Antenne mit Abstand zum Gerät.</li>
+<li>Stecker einstecken. Steckt ein 4-poliger Stecker, gibt das Gerät den Ton auf der Klinke aus und nicht mehr über den Lautsprecher. Zum Mithören brauchst du also Kopfhörer an Spitze und Ring 1 oder die Splitter-Variante.</li>
+<li>In SAQ Listener oben auf das <span class="k">Eingangs-Symbol</span> tippen und als Gerät <span class="k">Headset (Klinke)</span> wählen. Unter Signalverarbeitung <span class="k">Unbearbeitet</span>, falls das Gerät es kann, sonst Spracherkennung.</li>
+<li><span class="k">SAQ 17,2 kHz</span> und dann <span class="k">Start</span>. Mit Antenne steigt das Rauschen im ganzen Spektrum sichtbar an. Bleibt es so niedrig wie beim Mikrofon, wurde das Headset nicht erkannt: R2 und die Masse an Ring 2 prüfen.</li>
+<li>Blinkt <span class="k">OVERLOAD</span>, R1 auf 4,7–10 kΩ vergrößern.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Teile</h2>
+<table class="stack">
+<thead><tr><th>Teil</th><th>Wert</th><th>Hinweis</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>1 kΩ, ¼ W</td><td>Strombegrenzung. 4,7–10 kΩ bei großer Antenne.</td></tr>
+<tr><td>D1, D2</td><td>1N4148</td><td>Antiparallel. Jede Silizium-Kleinsignaldiode geht.</td></tr>
+<tr><td>C1</td><td>470 nF Folie</td><td>100 nF–1 µF. Folie oder Keramik, kein Elko.</td></tr>
+<tr><td>R2</td><td>2,2 kΩ</td><td>1–4,7 kΩ. Damit erkennt das Gerät ein Headset.</td></tr>
+<tr><td>Stecker</td><td>3,5 mm, 4-polig</td><td>Oder Splitter-Kabel plus 3-poliger Stecker.</td></tr>
+<tr><td>Antenne</td><td>5–30 m Draht</td><td>So hoch und frei wie möglich, weg von Netzleitungen.</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h2>Sicherheit und Störungen</h2>
+<div class="note">
+<p><span class="k">Nie bei Gewitter.</span> Antenne dann abklemmen und erden. R1 und die Dioden fangen statische Aufladung ab, keinen Blitz.</p>
+<p>Die Dioden begrenzen auf etwa ±0,6 V. Das schützt den Eingang, verzerrt aber bei sehr starken Signalen. Dann lieber R1 vergrößern.</p>
+</div>
+<div class="note g">
+<p><span class="k">Erde verbessert den Empfang deutlich.</span> Eine Langdrahtantenne braucht ein Gegengewicht. Ein Draht von der Masse zu einem Erdspieß oder einem zweiten, am Boden ausgelegten Draht hilft viel.</p>
+<p>Lädt das Gerät am Netzteil, kann das Brummen bei 50 Hz und Störungen vom Netzteil bringen. Für die Tests am besten im Akkubetrieb.</p>
+</div>
+</div>
+</div></section>
+</body>
+</html>
