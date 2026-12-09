@@ -3,6 +3,13 @@
 VLF receiver for Android (5–24 kHz), made for the very-low-frequency station
 **SAQ Grimeton (17.2 kHz)**. Made with Flutter by DL1KVN & Claude.
 
+## Download
+
+**[⬇ Download SAQ Listener for Android (APK)](https://github.com/dl1kvn/saq-listener/releases/latest/download/saq-listener.apk)**
+– one file for all devices, Android 7.0 or newer. Open it on the phone and allow installation from this source.
+
+All versions, smaller per-device APKs and release notes: [Releases](https://github.com/dl1kvn/saq-listener/releases)
+
 <p>
   <img src="screens/dark.png" width="360" alt="Dark design">
   <img src="screens/light.png" width="360" alt="Light design">
