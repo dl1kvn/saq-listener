@@ -81,6 +81,7 @@ class _SpectrumViewState extends State<SpectrumView> {
               filter: widget.rx.filter,
               overload: widget.rx.overload,
               waterfall: widget.rx.waterfall.image,
+              stations: widget.rx.showStations ? widget.rx.stations : const [],
               c: Palette.of(context),
             ),
           ),
@@ -124,8 +125,11 @@ class _SpectrumPainter extends CustomPainter {
     required this.filter,
     required this.overload,
     this.waterfall,
+    this.stations = const [],
     required this.c,
   });
+
+  final List<VlfStation> stations;
 
   final SpectrumLayout layout;
   final Float32List spectrum;
@@ -229,6 +233,33 @@ class _SpectrumPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeJoin = StrokeJoin.round);
+
+    // VLF station markers: tick and call sign at the top, bright when received
+    // (received stations get their label first; labels that do not fit in two rows are left out)
+    final placed = <(VlfStation, double, int)>[];
+    final order = [...stations]..sort((a, b) => a.onAir == b.onAir ? a.hz.compareTo(b.hz) : (a.onAir ? -1 : 1));
+    final taken = <List<double>>[[], []];
+    for (final st in order) {
+      final x = l.xOf(st.hz);
+      if (x < p.left || x > p.right) continue;
+      final col = st.onAir ? c.amber : c.textFaint;
+      canvas.drawLine(Offset(x, p.top), Offset(x, p.top + 6), Paint()
+        ..color = col
+        ..strokeWidth = 1.5);
+      final w = _layout(st.call, col, 9).width + 6;
+      for (var row = 0; row < 2; row++) {
+        final free = taken[row].every((t) => (t - x).abs() >= w);
+        if (free) {
+          taken[row].add(x);
+          placed.add((st, x, row));
+          break;
+        }
+      }
+    }
+    for (final (st, x, row) in placed) {
+      _text(canvas, st.call, Offset(x, p.top + 7 + row * 11), st.onAir ? c.amber : c.textFaint,
+          align: TextAlign.center, size: 9);
+    }
 
     canvas.restore();
 

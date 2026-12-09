@@ -27,6 +27,9 @@ Wie die Antenne angeschlossen wird, zeigt „Antenne anschließen“ im Menü.
 CW-DECODER UND WASSERFALL
 Der Schalter „CW-Decoder“ lädt ein neuronales Netz (DeepCW), das das empfangene Morsesignal mitliest. Es folgt automatisch der stärksten Linie im Filter und schreibt etwa 1,5 Sekunden hinterher. Unter dem Spektrum läuft ein Wasserfall (abschaltbar im Menü). Ohne Antenne kannst du im Menü das Testsignal „VVV DE SAQ“ auf 17,2 kHz einschalten.
 
+VLF-SENDER
+„VLF-Sender“ im Menü listet die Sender, die im Bereich bis 24 kHz zu hören sind, etwa DHO38 (23,4 kHz), GQD (19,58 kHz) und JXN (16,4 kHz). Die Militärsender senden verschlüsselt (MSK), die App misst nur, ob und wie stark sie ankommen (Signal/Rauschen in dB, ab 6 dB „empfangen“). Der Verlauf über bis zu 24 Stunden zeigt Tag/Nacht-Ausbreitung und Störungen durch Sonneneruptionen. Antippen öffnet den Verlauf und „Abstimmen und anhören“. „Sender im Spektrum“ blendet die Rufzeichen über dem Spektrum ein, gelb heißt empfangen. Das Testsignal enthält zusätzlich DHO38 und schwach GQD.
+
 SPRACHE, HELL UND DUNKEL
 EN | DE oben schaltet die Sprache um, Sonne/Mond zwischen hellem und dunklem Design.
 
@@ -77,6 +80,9 @@ How to connect an antenna is shown under "Connecting an antenna" in the menu.
 
 CW DECODER AND WATERFALL
 The "CW decoder" switch loads a neural network (DeepCW) that copies the received Morse signal. It automatically follows the strongest line in the filter and lags about 1.5 seconds behind. Below the spectrum runs a waterfall (can be switched off in the menu). Without an antenna you can switch on the test signal "VVV DE SAQ" on 17.2 kHz in the menu.
+
+VLF STATIONS
+"VLF stations" in the menu lists the transmitters that can be heard in the range up to 24 kHz, such as DHO38 (23.4 kHz), GQD (19.58 kHz) and JXN (16.4 kHz). The military stations transmit encrypted data (MSK); the app only measures whether and how strongly they arrive (signal/noise in dB, "received" from 6 dB). The history of up to 24 hours shows day/night propagation and disturbances from solar flares. Tap a station for its history and "Tune and listen". "Stations in spectrum" shows the call signs above the spectrum, yellow means received. The test signal also contains DHO38 and, weakly, GQD.
 
 LANGUAGE, LIGHT AND DARK
 EN | DE at the top switches the language, sun/moon switches between the light and dark design.

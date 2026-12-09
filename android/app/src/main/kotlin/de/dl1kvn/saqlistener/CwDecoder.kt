@@ -136,6 +136,9 @@ class TestSignal {
     private var n = 0L
     private var level = 0f
     private val rnd = java.util.Random(1)
+    // weak MSK carriers for the VLF station monitor
+    private val dho38 = Msk(23400.0, 0.004, fs, 2)
+    private val gqd = Msk(19580.0, 0.0015, fs, 3)
 
     init {
         val morse = mapOf('V' to "...-", 'D' to "-..", 'E' to ".", 'S' to "...", 'A' to ".-", 'Q' to "--.-")
@@ -160,8 +163,24 @@ class TestSignal {
             val unit = ((n / samplesPerDot) % keying.size).toInt()
             level = if (keying[unit]) minOf(1f, level + ramp) else maxOf(0f, level - ramp)
             val s = 0.02 * level * kotlin.math.sin(2 * Math.PI * 17200.0 * n / fs)
-            buf[k] += (s + 0.004 * rnd.nextGaussian()).toFloat()
+            buf[k] += (s + dho38.next() + gqd.next() + 0.004 * rnd.nextGaussian()).toFloat()
             n++
         }
+    }
+}
+
+/** Minimum-shift keying with random data, 200 Bd (like the military VLF stations). */
+class Msk(private val hz: Double, private val amp: Double, private val fs: Double, seed: Long) {
+    private val rnd = java.util.Random(seed)
+    private val samplesPerBit = (fs / 200).toInt()
+    private var phase = 0.0
+    private var count = 0
+    private var shift = 50.0
+
+    fun next(): Double {
+        if (count++ % samplesPerBit == 0) shift = if (rnd.nextBoolean()) 50.0 else -50.0
+        phase += 2 * Math.PI * (hz + shift) / fs
+        if (phase > 2 * Math.PI) phase -= 2 * Math.PI
+        return amp * kotlin.math.sin(phase)
     }
 }

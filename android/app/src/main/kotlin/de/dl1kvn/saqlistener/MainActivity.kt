@@ -142,6 +142,11 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "getState" -> result.success(state())
+                "monitor" -> result.success(
+                    Receiver.monitor.snapshot(
+                        call.argument<Int>("points") ?: 0, call.argument<Int>("only"), engine.running
+                    )
+                )
                 "inputDevices" -> result.success(engine.inputDevices())
                 "unprocessedSupported" -> result.success(engine.unprocessedSupported())
                 else -> result.notImplemented()
