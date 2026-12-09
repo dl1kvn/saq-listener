@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'receiver.dart';
 import 'theme.dart';
 
@@ -262,7 +263,7 @@ class _SpectrumPainter extends CustomPainter {
     }
 
     if (overload) {
-      final tp = _layout('ÜBERSTEUERUNG', Colors.white, 13, bold: true);
+      final tp = _layout(tr('ÜBERSTEUERUNG', 'OVERLOAD'), Colors.white, 13, bold: true);
       final r = Rect.fromCenter(
           center: Offset(p.center.dx, p.top + 24), width: tp.width + 28, height: tp.height + 12);
       canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(20)),

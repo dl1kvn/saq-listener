@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'home_page.dart';
+import 'l10n.dart';
 
 /// Animated intro: the six Grimeton masts rise, the antenna wires are strung,
 /// "SAQ" lights up and radio waves spread out. Then it fades into the receiver.
@@ -239,7 +240,7 @@ class _SplashPainter extends CustomPainter {
                 color: Colors.white.withValues(alpha: cap), fontSize: 22, fontWeight: FontWeight.w700),
           ),
           TextSpan(
-            text: 'VLF-Empfänger · Grimeton 17,2 kHz\n\n',
+            text: tr('VLF-Empfänger · Grimeton 17,2 kHz\n\n', 'VLF receiver · Grimeton 17.2 kHz\n\n'),
             style: TextStyle(color: const Color(0xFFB4ACFF).withValues(alpha: cap), fontSize: 15),
           ),
           TextSpan(

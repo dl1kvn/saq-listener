@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'receiver.dart';
 import 'spectrum_view.dart';
+import 'l10n.dart';
 import 'main.dart';
 import 'texts.dart';
 import 'theme.dart';
@@ -51,7 +52,7 @@ class _HomePageState extends State<HomePage> {
     final c = Palette.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return ListenableBuilder(
-      listenable: rx,
+      listenable: Listenable.merge([rx, appLang]),
       builder: (context, _) => Scaffold(
         appBar: AppBar(
           title: Column(
@@ -63,51 +64,56 @@ class _HomePageState extends State<HomePage> {
                     style: TextStyle(
                         fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
-              Text('VLF-Empfänger · 5–24 kHz',
+              Text(tr('VLF-Empfänger · 5–24 kHz', 'VLF receiver · 5–24 kHz'),
                   style: TextStyle(fontSize: 12, color: c.textDim, fontWeight: FontWeight.w500)),
             ],
           ),
           actions: [
-            IconButton(
-              tooltip: 'Frequenzbereich zoomen',
-              icon: Icon(_spanIdx == 0 ? Icons.zoom_in_rounded : Icons.zoom_out_rounded),
-              onPressed: () => setState(() => _spanIdx = (_spanIdx + 1) % _spans.length),
+            TextButton(
+              onPressed: toggleLang,
+              style: TextButton.styleFrom(
+                foregroundColor: c.text,
+                minimumSize: const Size(44, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                textStyle: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
+              ),
+              child: Text(isDe ? 'DE' : 'EN'),
             ),
             IconButton(
-              tooltip: dark ? 'Heller Modus' : 'Dunkler Modus',
+              tooltip: dark ? tr('Heller Modus', 'Light mode') : tr('Dunkler Modus', 'Dark mode'),
               icon: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
               onPressed: toggleThemeMode,
             ),
             IconButton(
-              tooltip: 'Audio-Ein-/Ausgang',
+              tooltip: tr('Audio-Ein-/Ausgang', 'Audio input/output'),
               icon: const Icon(Icons.tune_rounded),
               onPressed: _showInputSettings,
             ),
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded),
               onSelected: (v) => switch (v) {
-                'help' => _showText('Bedienung', helpText),
-                'antenna' => rx.openInfo('antenne.html', dark: dark),
-                'about' => _showText('Über SAQ Listener', aboutText),
+                'help' => _showText(tr('Bedienung', 'Help'), isDe ? helpText : helpTextEn),
+                'antenna' => rx.openInfo(isDe ? 'antenne.html' : 'antenna_en.html', dark: dark),
+                'about' => _showText(tr('Über SAQ Listener', 'About SAQ Listener'), isDe ? aboutText : aboutTextEn),
                 'cpu' => rx.setShowCpuLoad(!rx.showCpuLoad),
                 'wf' => rx.setShowWaterfall(!rx.showWaterfall),
                 'test' => rx.setTestSignal(!rx.testSignal),
                 _ => null,
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'help', child: Text('Hilfe')),
-                const PopupMenuItem(value: 'antenna', child: Text('Antenne anschließen')),
+                PopupMenuItem(value: 'help', child: Text(tr('Hilfe', 'Help'))),
+                PopupMenuItem(value: 'antenna', child: Text(tr('Antenne anschließen', 'Connecting an antenna'))),
                 const PopupMenuDivider(),
                 CheckedPopupMenuItem(
-                    value: 'wf', checked: rx.showWaterfall, child: const Text('Wasserfall')),
+                    value: 'wf', checked: rx.showWaterfall, child: Text(tr('Wasserfall', 'Waterfall'))),
                 CheckedPopupMenuItem(
                     value: 'test',
                     checked: rx.testSignal,
-                    child: const Text('Testsignal (VVV DE SAQ)')),
+                    child: Text(tr('Testsignal (VVV DE SAQ)', 'Test signal (VVV DE SAQ)'))),
                 CheckedPopupMenuItem(
-                    value: 'cpu', checked: rx.showCpuLoad, child: const Text('DSP-Last anzeigen')),
+                    value: 'cpu', checked: rx.showCpuLoad, child: Text(tr('DSP-Last anzeigen', 'Show DSP load'))),
                 const PopupMenuDivider(),
-                const PopupMenuItem(value: 'about', child: Text('Über')),
+                PopupMenuItem(value: 'about', child: Text(tr('Über', 'About'))),
               ],
             ),
           ],
@@ -116,7 +122,24 @@ class _HomePageState extends State<HomePage> {
           child: OrientationBuilder(builder: (context, o) {
             final spectrum = AppCard(
               padding: const EdgeInsets.only(top: 4),
-              child: SpectrumView(rx: rx, spanHz: _spans[_spanIdx]),
+              child: Stack(children: [
+                Positioned.fill(child: SpectrumView(rx: rx, spanHz: _spans[_spanIdx])),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: IconButton(
+                    tooltip: tr('Frequenzbereich zoomen', 'Zoom frequency range'),
+                    visualDensity: VisualDensity.compact,
+                    style: IconButton.styleFrom(
+                      backgroundColor: c.surfaceHi.withValues(alpha: 0.85),
+                      foregroundColor: c.text,
+                    ),
+                    icon: Icon(
+                        _spanIdx == 0 ? Icons.zoom_in_rounded : Icons.zoom_out_rounded, size: 20),
+                    onPressed: () => setState(() => _spanIdx = (_spanIdx + 1) % _spans.length),
+                  ),
+                ),
+              ]),
             );
             final header = _FreqHeader(rx: rx);
             final decoder = _DecoderPanel(rx: rx);
@@ -164,24 +187,24 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          title: const Text('Audio-Ein- und Ausgang'),
+          title: Text(tr('Audio-Ein- und Ausgang', 'Audio input and output')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Gerät', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(tr('Gerät', 'Device'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 RadioGroup<int?>(
                   groupValue: dev,
                   onChanged: (v) => setD(() => dev = v),
                   child: Column(children: [
-                    const RadioListTile<int?>(value: null, title: Text('Automatisch'), dense: true),
+                    RadioListTile<int?>(value: null, title: Text(tr('Automatisch', 'Automatic')), dense: true),
                     for (final d in devices)
                       RadioListTile<int?>(value: d.id, title: Text(d.name), dense: true),
                   ]),
                 ),
                 const SizedBox(height: 8),
-                const Text('Signalverarbeitung', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(tr('Signalverarbeitung', 'Signal processing'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 RadioGroup<InputSource>(
                   groupValue: src,
                   onChanged: (v) => setD(() => src = v!),
@@ -191,54 +214,56 @@ class _HomePageState extends State<HomePage> {
                         value: s,
                         title: Text(s.label),
                         subtitle: s == InputSource.unprocessed && !unprocessed
-                            ? const Text('Vom Gerät nicht unterstützt – nutzt Spracherkennung')
+                            ? Text(tr('Vom Gerät nicht unterstützt – nutzt Spracherkennung', 'Not supported by this device – uses voice recognition'))
                             : null,
                         dense: true,
                       ),
                   ]),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    'Für VLF-Empfang sollte der Eingang möglichst unbearbeitet sein '
-                    '(keine Rauschunterdrückung, kein AGC, kein Tiefpass).',
-                    style: TextStyle(fontSize: 12),
+                    tr('Für VLF-Empfang sollte der Eingang möglichst unbearbeitet sein '
+                        '(keine Rauschunterdrückung, kein AGC, kein Tiefpass).',
+                        'For VLF reception the input should be as unprocessed as possible '
+                        '(no noise suppression, no AGC, no low-pass).'),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text('Ausgang', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(tr('Ausgang', 'Output'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 RadioGroup<String>(
                   groupValue: out,
                   onChanged: (v) => setD(() => out = v!),
-                  child: const Column(children: [
-                    RadioListTile<String>(value: 'auto', title: Text('Automatisch'), dense: true),
+                  child: Column(children: [
+                    RadioListTile<String>(value: 'auto', title: Text(tr('Automatisch', 'Automatic')), dense: true),
                     RadioListTile<String>(
                       value: 'speaker',
-                      title: Text('Lautsprecher'),
-                      subtitle: Text('auch wenn ein Kabel an der Klinke steckt'),
+                      title: Text(tr('Lautsprecher', 'Speaker')),
+                      subtitle: Text(tr('auch wenn ein Kabel an der Klinke steckt', 'even with a cable in the jack')),
                       dense: true,
                     ),
-                    RadioListTile<String>(value: 'jack', title: Text('Klinke'), dense: true),
+                    RadioListTile<String>(value: 'jack', title: Text(tr('Klinke', 'Jack')), dense: true),
                   ]),
                 ),
                 if (routed.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('Ton läuft gerade über: $routed',
+                    child: Text(tr('Ton läuft gerade über: $routed', 'Audio currently plays on: $routed'),
                         style: TextStyle(fontSize: 12, color: Palette.of(ctx).textDim)),
                   ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Abbrechen')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Abbrechen', 'Cancel'))),
             FilledButton(
               onPressed: () {
                 Navigator.pop(ctx);
                 if (out != rx.output) rx.setOutput(out);
                 rx.setInput(src, dev);
               },
-              child: const Text('Übernehmen'),
+              child: Text(tr('Übernehmen', 'Apply')),
             ),
           ],
         ),
@@ -265,7 +290,7 @@ class _FreqHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Palette.of(context);
-    final khz = (rx.rxHz / 1000).toStringAsFixed(3).replaceAll('.', ',');
+    final khz = fmtKhz(rx.rxHz);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       child: Column(
@@ -297,9 +322,9 @@ class _FreqHeader extends StatelessWidget {
             _Chip(color: c.violet, label: 'BW ${rx.filter.widthHz} Hz'),
             _Chip(
                 color: rx.muted ? c.textFaint : c.amber,
-                label: rx.muted ? 'stumm' : 'Gain +${rx.gainStep * 10} dB'),
-            if (rx.testSignal) _Chip(color: c.amber, label: 'Testsignal', filled: true),
-            if (rx.overload) _Chip(color: c.coral, label: 'Übersteuerung', filled: true),
+                label: rx.muted ? tr('stumm', 'muted') : 'Gain +${rx.gainStep * 10} dB'),
+            if (rx.testSignal) _Chip(color: c.amber, label: tr('Testsignal', 'Test signal'), filled: true),
+            if (rx.overload) _Chip(color: c.coral, label: tr('Übersteuerung', 'Overload'), filled: true),
             if (rx.showCpuLoad)
               _Chip(color: c.textDim, label: 'DSP ${(rx.cpuLoad * 100).toStringAsFixed(1)} %'),
           ]),
@@ -390,7 +415,7 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
               width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         ),
         const SizedBox(width: 6),
-        Text(on ? 'LIVE' : 'BEREIT',
+        Text(on ? 'LIVE' : tr('BEREIT', 'READY'),
             style: TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: color)),
       ]),
@@ -406,10 +431,13 @@ class _Controls extends StatelessWidget {
     final hz = await rx.tuneSaq();
     if (!context.mounted) return;
     final msg = !rx.running
-        ? 'Auf SAQ 17,2 kHz gestellt (Empfang starten, um den Träger zu suchen)'
+        ? tr('Auf SAQ 17,2 kHz gestellt (Empfang starten, um den Träger zu suchen)',
+            'Tuned to SAQ 17.2 kHz (start reception to search for the carrier)')
         : hz == null
-            ? 'Kein SAQ-Träger gefunden – auf 17,2 kHz gestellt'
-            : 'SAQ-Träger bei ${(hz / 1000).toStringAsFixed(3).replaceAll('.', ',')} kHz eingestellt';
+            ? tr('Kein SAQ-Träger gefunden – auf 17,2 kHz gestellt',
+                'No SAQ carrier found – tuned to 17.2 kHz')
+            : tr('SAQ-Träger bei ${fmtKhz(hz)} kHz eingestellt',
+                'Tuned to SAQ carrier at ${fmtKhz(hz)} kHz');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 3)));
@@ -485,7 +513,9 @@ class _Controls extends StatelessWidget {
           Row(children: [
             round(rx.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, rx.toggleMute,
                 color: rx.muted ? c.coral : c.amber,
-                tooltip: rx.muted ? 'Ausgang einschalten' : 'Ausgang stummschalten'),
+                tooltip: rx.muted
+                    ? tr('Ausgang einschalten', 'Unmute output')
+                    : tr('Ausgang stummschalten', 'Mute output')),
             const SizedBox(width: 6),
             round(Icons.remove_rounded, rx.gainStep > 0 ? () => rx.changeGain(-1) : null),
             SizedBox(
@@ -548,7 +578,7 @@ class _StartButton extends StatelessWidget {
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(on ? Icons.stop_rounded : Icons.play_arrow_rounded, color: Colors.white),
               const SizedBox(width: 8),
-              Text(on ? 'Stopp' : 'Empfang starten',
+              Text(on ? tr('Stopp', 'Stop') : tr('Empfang starten', 'Start reception'),
                   style: const TextStyle(
                       color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
             ]),
@@ -569,10 +599,12 @@ class _DecoderPanel extends StatelessWidget {
     final c = Palette.of(context);
     final state = rx.decoderState;
     final status = switch (state) {
-      'loading' => 'lädt Modell …',
-      'on' => rx.running ? 'Ton ${rx.pitchHz.round()} Hz' : 'bereit, Empfang starten',
-      'off' => 'aus',
-      _ => state.replaceFirst('error: ', 'Fehler: '),
+      'loading' => tr('lädt Modell …', 'loading model …'),
+      'on' => rx.running
+          ? tr('Ton ${rx.pitchHz.round()} Hz', 'tone ${rx.pitchHz.round()} Hz')
+          : tr('bereit, Empfang starten', 'ready, start reception'),
+      'off' => tr('aus', 'off'),
+      _ => state.replaceFirst('error: ', tr('Fehler: ', 'Error: ')),
     };
     return AppCard(
       glow: rx.decoderOn,
@@ -583,7 +615,7 @@ class _DecoderPanel extends StatelessWidget {
           Row(children: [
             Icon(Icons.graphic_eq_rounded, size: 18, color: rx.decoderOn ? c.mint : c.textDim),
             const SizedBox(width: 8),
-            Text('CW-Decoder',
+            Text(tr('CW-Decoder', 'CW decoder'),
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: c.text)),
             const SizedBox(width: 8),
             Expanded(
@@ -593,7 +625,7 @@ class _DecoderPanel extends StatelessWidget {
                       fontSize: 12, color: state.startsWith('error') ? c.coral : c.textDim)),
             ),
             IconButton(
-              tooltip: 'Text löschen',
+              tooltip: tr('Text löschen', 'Clear text'),
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.delete_sweep_outlined, size: 20),
               color: c.textDim,
@@ -612,7 +644,7 @@ class _DecoderPanel extends StatelessWidget {
               reverse: true,
               child: Text(
                 rx.cwText.isEmpty
-                    ? (rx.decoderOn ? '…' : 'Einschalten, um SAQ mitzulesen')
+                    ? (rx.decoderOn ? '…' : tr('Einschalten, um SAQ mitzulesen', 'Switch on to copy SAQ'))
                     : rx.cwText,
                 style: TextStyle(
                   fontFamily: 'monospace',

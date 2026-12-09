@@ -27,8 +27,8 @@ Wie die Antenne angeschlossen wird, zeigt „Antenne anschließen“ im Menü.
 CW-DECODER UND WASSERFALL
 Der Schalter „CW-Decoder“ lädt ein neuronales Netz (DeepCW), das das empfangene Morsesignal mitliest. Es folgt automatisch der stärksten Linie im Filter und schreibt etwa 2 Sekunden hinterher. Unter dem Spektrum läuft ein Wasserfall (abschaltbar im Menü). Ohne Antenne kannst du im Menü das Testsignal „VVV DE SAQ“ auf 17,2 kHz einschalten.
 
-HELL UND DUNKEL
-Sonne/Mond oben schaltet zwischen hellem und dunklem Design um.
+SPRACHE, HELL UND DUNKEL
+EN/DE oben schaltet die Sprache um, Sonne/Mond zwischen hellem und dunklem Design.
 
 HINTERGRUND-EMPFANG
 Nach dem Start läuft der Empfang auch bei ausgeschaltetem Bildschirm oder in anderen Apps weiter. Eine Benachrichtigung zeigt die Frequenz. Mit „Stopp“ in der Benachrichtigung oder in der App beendest du den Empfang. Wenn das Gerät Apps im Hintergrund stoppt, nimm SAQ Listener in den Akku-Einstellungen von der Optimierung aus.
@@ -48,3 +48,54 @@ SAQ Listener steht unter der MIT-Lizenz, Copyright (c) 2026 DL1KVN.
 
 OHNE GEWÄHR
 Die Software wird ohne jede Gewährleistung bereitgestellt, weder ausdrücklich noch stillschweigend, auch nicht für die Eignung für einen bestimmten Zweck. Die Autoren haften nicht für Schäden, die aus der Benutzung entstehen – auch nicht für Schäden an Geräten durch angeschlossene Antennen. Benutzung auf eigene Gefahr.''';
+
+const helpTextEn = '''TUNING
+• Swipe horizontally in the spectrum: moves the oscillator (LO) and the passband.
+• Double-tap the spectrum: puts the filter centre on that frequency.
+• Step buttons ±1 Hz, ±10 Hz, ±100 Hz, ±1 kHz.
+• Magnifier at the top: zooms the displayed range (19 / 9.5 / 4.75 / 2.4 kHz wide).
+
+FILTERS
+300 Hz (narrow), 1000 Hz (medium) and 2400 Hz (wide). The 300 Hz and 1000 Hz filters are centred on a 700 Hz tone (CW), the 2400 Hz filter on 1500 Hz. The receiver uses the upper sideband (USB).
+
+TUNE SAQ
+Sets the LO to 16 500 Hz and selects the 1000 Hz filter (SAQ 17.2 kHz at a 700 Hz tone). If reception is running and a carrier is clearly visible within 17.2 kHz ± 300 Hz, the filter is placed exactly on it – this compensates for sound-card clock errors.
+
+FREQUENCY RANGE
+The app samples at 48 kHz: spectrum and tuning cover 5 to almost 24 kHz (up to 23.85 kHz with the 300 Hz filter, e.g. DHO38 on 23.4 kHz). How high your device really receives depends on its input; some filter above 20 kHz.
+
+OVERLOAD
+"Overload" appears in the spectrum and at the top when the input comes within about 1 dB of full scale. Attenuate the antenna signal then – the gain only acts on the output.
+
+OUTPUT GAIN
+−/+ in 10 dB steps (0 to +50 dB). Set the volume with the device's volume keys. The speaker button mutes the output. The spectrum keeps running, handy against acoustic feedback from the speaker into the microphone.
+
+AUDIO INPUT AND OUTPUT
+The slider icon at the top selects the device (built-in microphone, headset jack, USB sound card) and the signal processing. "Unprocessed" switches off noise suppression and automatic gain control, if the device supports it.
+Under "Output" you can route the sound to the speaker even though the antenna is plugged into the microphone contact of the jack. The sound then uses the alarm volume (the volume keys set it inside the app). The bottom of the dialog shows which device is currently playing.
+How to connect an antenna is shown under "Connecting an antenna" in the menu.
+
+CW DECODER AND WATERFALL
+The "CW decoder" switch loads a neural network (DeepCW) that copies the received Morse signal. It automatically follows the strongest line in the filter and lags about 2 seconds behind. Below the spectrum runs a waterfall (can be switched off in the menu). Without an antenna you can switch on the test signal "VVV DE SAQ" on 17.2 kHz in the menu.
+
+LANGUAGE, LIGHT AND DARK
+EN/DE at the top switches the language, sun/moon switches between the light and dark design.
+
+BACKGROUND RECEPTION
+After starting, reception continues with the screen off or in other apps. A notification shows the frequency. "Stop" in the notification or in the app ends reception. If your device stops apps in the background, exclude SAQ Listener from battery optimisation.
+
+WARNING
+Never connect a large antenna, such as an outdoor long wire, directly to the audio input without adequate protection! Use at least a series resistor followed by two anti-parallel diodes across the input. Use at your own risk.''';
+
+const aboutTextEn = '''SAQ Listener – VLF receiver for Android
+
+made with Flutter by DL1KVN & Claude
+
+Panoramic receiver for very low frequencies (5–24 kHz) with spectrum, waterfall and CW decoder, made for SAQ Grimeton on 17.2 kHz. The idea of a sound-card receiver for SAQ goes back to SAQrx by Johan Bodin SM6LKM – thanks for the inspiration.
+
+CW decoder: DeepCW by e04 (github.com/e04/deepcw-engine), MIT License, Copyright (c) 2026 e04. Runtime: ONNX Runtime (Microsoft, MIT License). User interface: Flutter (BSD License).
+
+SAQ Listener is released under the MIT License, Copyright (c) 2026 DL1KVN.
+
+NO WARRANTY
+The software is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. The authors are not liable for any damage arising from its use – including damage to devices caused by connected antennas. Use at your own risk.''';

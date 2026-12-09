@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'l10n.dart';
 import 'splash.dart';
 import 'theme.dart';
 
@@ -11,9 +12,17 @@ final themeMode = ValueNotifier<ThemeMode>(ThemeMode.dark);
 
 const _control = MethodChannel('saqrx/control');
 
-Future<void> loadThemeMode() async {
+Future<void> loadPrefs() async {
   final v = await _control.invokeMethod<String>('getPref', {'key': 'theme'});
   if (v == 'light') themeMode.value = ThemeMode.light;
+  final l = await _control.invokeMethod<String>('getPref', {'key': 'lang'});
+  if (l == 'de') appLang.value = 'de';
+}
+
+/// Switches between English (default) and German, persisted.
+void toggleLang() {
+  appLang.value = isDe ? 'en' : 'de';
+  _control.invokeMethod<void>('setPref', {'key': 'lang', 'value': appLang.value});
 }
 
 void toggleThemeMode() {
@@ -33,7 +42,7 @@ class _SaqListenerAppState extends State<SaqListenerApp> {
   @override
   void initState() {
     super.initState();
-    loadThemeMode();
+    loadPrefs();
   }
 
   @override

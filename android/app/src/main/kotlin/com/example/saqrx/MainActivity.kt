@@ -53,6 +53,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        Lang.init(this)
         super.configureFlutterEngine(flutterEngine)
         volumeControlStream = Receiver.engine(applicationContext).volumeStream
         engine = Receiver.engine(applicationContext)
@@ -131,6 +132,10 @@ class MainActivity : FlutterActivity() {
                     getSharedPreferences("saqrx", MODE_PRIVATE)
                         .getString("ui." + call.argument<String>("key")!!, null))
                 "setPref" -> {
+                    if (call.argument<String>("key") == "lang") {
+                        Lang.german = call.argument<String>("value") == "de"
+                        Receiver.stateChanged() // refresh the notification text
+                    }
                     getSharedPreferences("saqrx", MODE_PRIVATE).edit()
                         .putString("ui." + call.argument<String>("key")!!, call.argument<String>("value"))
                         .apply()

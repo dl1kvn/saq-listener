@@ -120,6 +120,7 @@ class ReceiverService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
+        Lang.init(this)
         super.onCreate()
         instance = this
         createChannel()
@@ -177,8 +178,8 @@ class ReceiverService : Service() {
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val ch = NotificationChannel(CHANNEL_ID, "Empfang", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Zeigt an, dass der VLF-Empfang im Hintergrund läuft"
+        val ch = NotificationChannel(CHANNEL_ID, Lang.t("Empfang", "Reception"), NotificationManager.IMPORTANCE_LOW).apply {
+            description = Lang.t("Zeigt an, dass der VLF-Empfang im Hintergrund läuft", "Shows that VLF reception is running in the background")
             setShowBadge(false)
         }
         notifyManager().createNotificationChannel(ch)
@@ -189,9 +190,9 @@ class ReceiverService : Service() {
         val bw = intArrayOf(300, 1000, 2400)[dsp.filterBw]
         val centre = if (dsp.filterBw == 2) 1500 else 700
         val rx = (dsp.loFrequency + centre).toInt()
-        val text = "Empfang %,d Hz · BW %d Hz · LO %,d Hz"
-            .format(java.util.Locale.GERMANY, rx, bw, dsp.loFrequency.toInt()) +
-            if (dsp.muted) " · stumm" else ""
+        val text = Lang.t("Empfang %,d Hz · BW %d Hz · LO %,d Hz", "RX %,d Hz · BW %d Hz · LO %,d Hz")
+            .format(if (Lang.german) java.util.Locale.GERMANY else java.util.Locale.US, rx, bw, dsp.loFrequency.toInt()) +
+            if (dsp.muted) Lang.t(" · stumm", " · muted") else ""
 
         val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(
@@ -207,7 +208,7 @@ class ReceiverService : Service() {
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID)
         else Notification.Builder(this)
         b.setSmallIcon(R.drawable.ic_stat_receiver)
-            .setContentTitle("SAQ Listener empfängt")
+            .setContentTitle(Lang.t("SAQ Listener empfängt", "SAQ Listener receiving"))
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
@@ -215,7 +216,7 @@ class ReceiverService : Service() {
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_SERVICE)
             .addAction(
-                Notification.Action.Builder(null, "Stopp", stop).build()
+                Notification.Action.Builder(null, Lang.t("Stopp", "Stop"), stop).build()
             )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAQ Listener antenna connection</title>
+<meta name="claude:search" content="Wiring sketch for a VLF long-wire antenna, a tuned loop antenna or a ferrite rod antenna with coupling winding on the headset input of an Android tablet or smartphone. Shows schematics with series resistor, anti-parallel protection diodes, coupling capacitor and headset-detection resistor, the pinout of a 4-pole 3.5 mm jack plug to CTIA, a parts list and the matching settings in the SAQ Listener app. Styled like a technical drawing sheet with grid.">
+<style>
+/* VOICE: matter-of-fact, workshop style, one tinkerer explaining to another
+   IDEA: a technical drawing sheet with grid and title block
+   PICTURE: the schematic antenna -> protection -> coupling C -> jack plug, large
+   COLOUR and TYPE: white sheet / night blue, ink, signal red, ground petrol; IBM Plex Sans + Condensed
+   LAYOUT: title, full-width schematic, then plug + steps, parts, notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#16202a,#e6edf3);--mute:light-dark(#5b6873,#9fb0bd);
+--grid:light-dark(#e8eef2,#1a2632);--sig:light-dark(#c8322b,#ff6b5e);--gnd:light-dark(#00737a,#3cc7cf);--card:light-dark(#f5f8fa,#152230);--line:light-dark(#d5dee4,#2a3a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 clamp(30px,4.2vw,46px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:600 22px/1.2 "IBM Plex Sans Condensed",sans-serif;margin:0 0 12px}
+.lead{max-width:68ch;margin:0;color:var(--mute);font-size:17px}
+.sheet{margin-top:22px;border:1.5px solid var(--ink);border-radius:4px;padding:clamp(8px,2vw,22px);
+background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto;color:var(--ink);font-family:"IBM Plex Sans Condensed",sans-serif}
+figcaption{margin-top:10px;font-size:14px;color:var(--mute);max-width:80ch}
+.titleblock{display:flex;flex-wrap:wrap;margin-top:14px;border:1.5px solid var(--ink);font-size:13px}
+.titleblock div{flex:1 1 160px;padding:6px 10px;border-right:1px solid var(--line)}
+.titleblock div:last-child{border-right:0}
+.titleblock b{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol{margin:0;padding-left:1.3em}ol li{margin-bottom:8px}
+.k{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:400}
+td:first-child{white-space:nowrap;font-weight:600}
+.note{background:var(--card);border-left:4px solid var(--sig);padding:14px 18px;border-radius:0 4px 4px 0;margin-top:18px}
+.note.g{border-left-color:var(--gnd)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.sig{color:var(--sig);font-weight:600}.gnd{color:var(--gnd);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>VLF antenna on the headset input</h1>
+<p class="lead">Four parts between the antenna and a 4-pole jack plug protect the input, block the mic bias voltage and make the device detect a headset. SAQ Listener then receives the antenna instead of the built-in microphone. Four variants: <a href="#langdraht">long wire</a>, <a href="#loop">tuned loop</a>, usually quieter in town, <a href="#ferrit">ferrite antenna</a>, small and portable, and <a href="#erde">earth antenna</a>, a long wire lying on the ground.</p>
+
+<h2 id="langdraht" style="margin-top:22px">Variant 1: Long wire</h2>
+<div class="sheet" style="margin-top:8px">
+<figure>
+<svg viewBox="0 0 920 390" role="img" aria-label="Schematic: antenna via R1 1 kilohm to node A, there two anti-parallel diodes to ground, then C1 470 nanofarad to the mic contact of the plug, there R2 2.2 kilohm to ground. Ground goes to Ring 2 of the plug and optionally to earth.">
+<defs>
+<marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="currentColor"/></marker>
+</defs>
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- antenna -->
+  <g style="stroke:var(--sig)">
+    <path d="M70 110V50M70 50L48 20M70 50L92 20M70 50V16"/>
+    <path d="M70 110H150M220 110H470M482 110H760"/>
+  </g>
+  <!-- R1 -->
+  <rect x="150" y="100" width="70" height="20" stroke="currentColor"/>
+  <!-- diodes branch -->
+  <path d="M330 110V150M290 150H370M290 150V203M290 225V280M370 150V205M370 227V280M290 280H370M330 280V320" stroke="currentColor"/>
+  <path d="M278 203H302L290 225Z M278 225H302" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M358 227H382L370 205Z M358 205H382" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <!-- C1 -->
+  <path d="M470 92V128M482 92V128" stroke="currentColor" stroke-width="3"/>
+  <!-- R2 -->
+  <path d="M600 110V180M600 250V320" stroke="currentColor"/>
+  <rect x="590" y="180" width="20" height="70" stroke="currentColor"/>
+  <!-- ground bus + earth -->
+  <g style="stroke:var(--gnd)">
+    <path d="M70 320H760"/>
+    <path d="M70 320V342M50 342H90M57 350H83M64 358H76"/>
+  </g>
+  <!-- plug block -->
+  <rect x="760" y="70" width="146" height="290" rx="8" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M760 180H790M760 232H790" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+</g>
+<g fill="currentColor">
+  <circle cx="330" cy="110" r="4.5"/><circle cx="600" cy="110" r="4.5"/>
+  <circle cx="330" cy="320" r="4.5"/><circle cx="600" cy="320" r="4.5"/>
+  <circle cx="760" cy="110" r="4" style="fill:var(--sig)"/><circle cx="760" cy="320" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="104" y="30" font-weight="600">Antenna</text>
+  <text x="104" y="47" font-size="12" style="fill:var(--mute)">Long wire 5–30 m</text>
+  <text x="185" y="90" text-anchor="middle" font-weight="600">R1 1 kΩ</text>
+  <text x="340" y="100" font-size="12" style="fill:var(--mute)">A</text>
+  <text x="270" y="212" text-anchor="end" font-weight="600">D1</text>
+  <text x="270" y="228" text-anchor="end" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="392" y="212" font-weight="600">D2</text>
+  <text x="392" y="228" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="330" y="304" text-anchor="middle" font-size="12" style="fill:var(--mute)" dx="58">clamps to ±0.6 V</text>
+  <text x="476" y="80" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="476" y="148" text-anchor="middle" font-size="12" style="fill:var(--mute)">film</text>
+  <text x="600" y="88" text-anchor="middle" font-size="12" style="fill:var(--mute)">≈ 2 V from device</text>
+  <text x="620" y="210" font-weight="600">R2 2.2 kΩ</text>
+  <text x="620" y="227" font-size="12" style="fill:var(--mute)">headset detection</text>
+  <text x="98" y="352" font-size="12" style="fill:var(--gnd)">Earth (optional)</text>
+  <text x="833" y="58" text-anchor="middle" font-weight="600">4-pole plug</text>
+  <text x="772" y="106" font-weight="600" style="fill:var(--sig)">Sleeve</text>
+  <text x="772" y="124" font-size="12">Mic</text>
+  <text x="798" y="176" font-weight="600">Tip</text>
+  <text x="798" y="194" font-size="12" style="fill:var(--mute)">left</text>
+  <text x="798" y="228" font-weight="600">Ring 1</text>
+  <text x="798" y="246" font-size="12" style="fill:var(--mute)">right</text>
+  <text x="772" y="316" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="772" y="334" font-size="12">Ground</text>
+</g>
+</svg>
+<figcaption>Red is the signal path, petrol is ground. The diodes sit ahead of C1, otherwise the device's mic bias voltage would turn them on. R2 fakes a headset microphone for the device. Tip and Ring 1 stay unconnected (or go to a headphone socket, see below).</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Project</b>SAQ Listener · VLF reception 17.2 kHz</div>
+  <div><b>Device</b>3.5 mm headset jack, CTIA pinout</div>
+  <div><b>App runs on</b>Galaxy Tab Active3, OnePlus Nord 2 (with adapter)</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="loop" style="padding-top:0"><div class="wrap">
+<h2>Variant 2: Tuned loop with coupling loop</h2>
+<p class="lead" style="font-size:16px">The loop antenna picks up the magnetic field and is therefore less sensitive to electric noise inside the house. Main winding and capacitor C<sub>T</sub> form a tuned circuit on 17.2 kHz. The coupling loop isolates it galvanically and matches it to the low-impedance mic input.</p>
+<div class="sheet" style="margin-top:14px">
+<figure>
+<svg viewBox="0 0 920 400" role="img" aria-label="Loop schematic: main winding with tuning capacitor CT as a tuned circuit, inside it a coupling loop. One end goes via R1 100 ohm, anti-parallel diodes to ground and C1 470 nanofarad to the mic contact, there R2 2.2 kilohm to ground. The other end goes to ground, Ring 2 of the plug.">
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M140 280H40V40H280V280H180M140 288H32V32H288V288H180M140 296H24V24H296V296H180" stroke="currentColor" stroke-width="1.6"/>
+  <path d="M140 280V330H156M180 280V330H164" stroke="currentColor"/>
+  <path d="M156 314V346M164 314V346" stroke="currentColor" stroke-width="3"/>
+  <path d="M140 356L180 304M180 304L170 306M180 304L178 314" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M200 150V112H120V208H200V170M200 150H330M200 170H310" style="stroke:var(--sig)" stroke-width="2.2"/>
+  <path d="M206 150V106H114V214H206V170" style="stroke:var(--sig)" stroke-width="1.4"/>
+  <path d="M330 150H380M440 150H610M622 150H800" style="stroke:var(--sig)"/>
+  <rect x="380" y="140" width="60" height="20" stroke="currentColor"/>
+  <path d="M520 150V190M480 190H560M480 190V243M480 265V300M560 190V245M560 267V300M480 300H560M520 300V340" stroke="currentColor"/>
+  <path d="M468 243H492L480 265Z M468 265H492" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M548 267H572L560 245Z M548 245H572" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M610 132V168M622 132V168" stroke="currentColor" stroke-width="3"/>
+  <path d="M720 150V210M720 280V340" stroke="currentColor"/>
+  <rect x="710" y="210" width="20" height="70" stroke="currentColor"/>
+  <path d="M310 170V340H800" style="stroke:var(--gnd)"/>
+  <rect x="800" y="110" width="110" height="260" rx="8" stroke="currentColor" stroke-width="1.5"/>
+</g>
+<g fill="currentColor">
+  <circle cx="520" cy="150" r="4.5"/><circle cx="720" cy="150" r="4.5"/>
+  <circle cx="520" cy="340" r="4.5"/><circle cx="720" cy="340" r="4.5"/>
+  <circle cx="800" cy="150" r="4" style="fill:var(--sig)"/><circle cx="800" cy="340" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="160" y="14" text-anchor="middle" font-weight="600">Main winding L</text>
+  <text x="160" y="56" text-anchor="middle" font-size="12" style="fill:var(--mute)">e.g. 10 mH, many turns</text>
+  <text x="160" y="236" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--sig)">Coupling loop</text>
+  <text x="160" y="252" text-anchor="middle" font-size="12" style="fill:var(--mute)">1/10–1/4 of the turns</text>
+  <text x="196" y="335" font-weight="600">C<tspan font-size="10" dy="3">T</tspan></text>
+  <text x="196" y="352" font-size="12" style="fill:var(--mute)">≈ 8.6 nF</text>
+  <text x="196" y="367" font-size="12" style="fill:var(--mute)">+ trimmer</text>
+  <text x="410" y="130" text-anchor="middle" font-weight="600">R1 100 Ω</text>
+  <text x="410" y="178" text-anchor="middle" font-size="12" style="fill:var(--mute)">or jumper</text>
+  <text x="460" y="252" text-anchor="end" font-weight="600">D1</text>
+  <text x="460" y="268" text-anchor="end" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="582" y="252" font-weight="600">D2</text>
+  <text x="582" y="268" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="616" y="120" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="720" y="128" text-anchor="middle" font-size="12" style="fill:var(--mute)">≈ 2 V from device</text>
+  <text x="740" y="240" font-weight="600">R2</text>
+  <text x="740" y="256" font-size="12">2.2 kΩ</text>
+  <text x="812" y="146" font-weight="600" style="fill:var(--sig)">Sleeve</text>
+  <text x="812" y="164" font-size="12">Mic</text>
+  <text x="812" y="336" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="812" y="354" font-size="12">Ground</text>
+  <text x="330" y="364" font-size="12" style="fill:var(--gnd)">no earth needed</text>
+</g>
+</svg>
+<figcaption>Tuned circuit on the left, connection on the right as in variant 1. C1 is mandatory here, because the coupling loop is a DC short and would otherwise short out the mic bias voltage. R1 is small or omitted, because the loop is low-impedance.</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Resonance</b>f = 1 / (2π·√(L·C<sub>T</sub>))</div>
+  <div><b>Examples for 17.2 kHz</b>10 mH ↔ 8.6 nF · 1 mH ↔ 86 nF</div>
+  <div><b>Bandwidth</b>≈ 17 200 Hz / Q, about 600 Hz at Q 30</div>
+</div>
+</div>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h2>Tuning and aligning</h2>
+<ol>
+<li>Start the app, input <span class="k">Headset (jack)</span>, filter <span class="k">2400 Hz</span>. A noise hump appears in the spectrum at the resonance of the tuned circuit.</li>
+<li>Adjust C<sub>T</sub> until the hump sits on 17.2 kHz. More capacitance moves it down, less moves it up.</li>
+<li>For the strongest signal the plane of the loop points at the transmitter (from Germany, Grimeton is roughly north). The null is broadside to it. Rotate to null out noise sources first, that often gains more.</li>
+<li>Adjust the coupling loop: add or remove turns until the noise stands highest above the app's noise floor without the hump getting much wider.</li>
+</ol>
+</div>
+<div>
+<h2>Construction notes</h2>
+<table class="stack">
+<thead><tr><th>Part</th><th>Value</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Frame</td><td>from approx. 1 m side</td><td>Wood or plastic, no metal in the frame. Area gains more than turns.</td></tr>
+<tr><td>Main winding</td><td>some 10–100 turns</td><td>Insulated stranded wire or enamelled copper wire; measure or estimate the inductance.</td></tr>
+<tr><td>C<sub>T</sub></td><td>film + trimmer</td><td>Fixed film capacitor plus switchable small values for fine tuning. Stable; no ceramic type with a large temperature coefficient.</td></tr>
+<tr><td>Coupling loop</td><td>1/10–1/4 of turns</td><td>In the plane of the main winding, may be smaller than the frame.</td></tr>
+<tr><td>R1, D1/D2, C1, R2</td><td>as variant 1</td><td>R1 only 100 Ω or jumpered.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="ferrit" style="padding-top:0"><div class="wrap">
+<h2>Variant 3: Ferrite antenna</h2>
+<p class="lead" style="font-size:16px">A ferrite rod concentrates the magnetic field like a very small loop. Main winding and C<sub>T</sub> again form a tuned circuit on 17.2 kHz; a small coupling winding on the same rod feeds the headset input. The circuit on the right is the same as for the loop.</p>
+<div class="sheet" style="margin-top:14px">
+<figure>
+<svg viewBox="0 0 920 360" role="img" aria-label="Ferrite antenna schematic: ferrite rod with main winding and tuning capacitor CT as a tuned circuit, a coupling winding at the end of the rod. One end goes via R1 100 ohm, anti-parallel diodes to ground and C1 470 nanofarad to the mic contact, there R2 2.2 kilohm to ground; the other end to ground, Ring 2.">
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="40" y="122" width="340" height="36" rx="18" style="fill:var(--card)" stroke="currentColor" stroke-width="1.5"/>
+  <g stroke="currentColor" stroke-width="1.8"><ellipse cx="100" cy="140" rx="5" ry="26"/><ellipse cx="114" cy="140" rx="5" ry="26"/><ellipse cx="128" cy="140" rx="5" ry="26"/><ellipse cx="142" cy="140" rx="5" ry="26"/><ellipse cx="156" cy="140" rx="5" ry="26"/><ellipse cx="170" cy="140" rx="5" ry="26"/><ellipse cx="184" cy="140" rx="5" ry="26"/><ellipse cx="198" cy="140" rx="5" ry="26"/><ellipse cx="212" cy="140" rx="5" ry="26"/><ellipse cx="226" cy="140" rx="5" ry="26"/><ellipse cx="240" cy="140" rx="5" ry="26"/><ellipse cx="254" cy="140" rx="5" ry="26"/><ellipse cx="268" cy="140" rx="5" ry="26"/><ellipse cx="282" cy="140" rx="5" ry="26"/><ellipse cx="296" cy="140" rx="5" ry="26"/></g>
+  <path d="M100 166V230H190M296 166V230H202" stroke="currentColor"/>
+  <path d="M190 214V246M202 214V246" stroke="currentColor" stroke-width="3"/>
+  <path d="M176 256L216 204M216 204L206 206M216 204L214 214" stroke="currentColor" stroke-width="1.5"/>
+  <g style="stroke:var(--sig)" stroke-width="2.2"><ellipse cx="322" cy="140" rx="5" ry="26"/><ellipse cx="334" cy="140" rx="5" ry="26"/><ellipse cx="346" cy="140" rx="5" ry="26"/></g>
+  <path d="M322 114V90H420M480 90H630M642 90H800" style="stroke:var(--sig)"/>
+  <rect x="420" y="80" width="60" height="20" stroke="currentColor"/>
+  <path d="M540 90V130M500 130H580M500 130V165M500 187V250M580 130V167M580 189V250M500 250H580M540 250V300" stroke="currentColor"/>
+  <path d="M488 165H512L500 187Z M488 187H512" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M568 189H592L580 167Z M568 167H592" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M630 72V108M642 72V108" stroke="currentColor" stroke-width="3"/>
+  <path d="M730 90V150M730 220V300" stroke="currentColor"/>
+  <rect x="720" y="150" width="20" height="70" stroke="currentColor"/>
+  <path d="M346 166V300H800" style="stroke:var(--gnd)"/>
+  <rect x="800" y="50" width="110" height="280" rx="8" stroke="currentColor" stroke-width="1.5"/>
+</g>
+<g fill="currentColor">
+  <circle cx="540" cy="90" r="4.5"/><circle cx="730" cy="90" r="4.5"/>
+  <circle cx="540" cy="300" r="4.5"/><circle cx="730" cy="300" r="4.5"/>
+  <circle cx="800" cy="90" r="4" style="fill:var(--sig)"/><circle cx="800" cy="300" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="40" y="80" font-weight="600">Ferrite rod (MnZn)</text>
+  <text x="40" y="97" font-size="12" style="fill:var(--mute)">e.g. 200 × 10 mm, ideally several bundled</text>
+  <text x="100" y="282" font-size="12" font-weight="600">Main winding</text>
+  <text x="100" y="298" font-size="12" style="fill:var(--mute)">e.g. 50 mH</text>
+  <text x="226" y="236" font-weight="600">C<tspan font-size="10" dy="3">T</tspan></text>
+  <text x="226" y="253" font-size="12" style="fill:var(--mute)">≈ 1.7 nF</text>
+  <text x="226" y="268" font-size="12" style="fill:var(--mute)">+ trimmer</text>
+  <text x="356" y="196" font-size="12" font-weight="600" style="fill:var(--sig)">Coupling winding</text>
+  <text x="356" y="212" font-size="12" style="fill:var(--mute)">a few % of turns</text>
+  <text x="450" y="70" text-anchor="middle" font-weight="600">R1 100 Ω</text>
+  <text x="480" y="176" text-anchor="end" font-weight="600">D1</text>
+  <text x="602" y="176" font-weight="600">D2</text>
+  <text x="602" y="192" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="636" y="60" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="750" y="182" font-weight="600">R2</text>
+  <text x="750" y="198" font-size="12">2.2 kΩ</text>
+  <text x="812" y="86" font-weight="600" style="fill:var(--sig)">Sleeve</text>
+  <text x="812" y="104" font-size="12">Mic</text>
+  <text x="812" y="296" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="812" y="314" font-size="12">Ground</text>
+</g>
+</svg>
+<figcaption>Like the loop, only compact: rod, main winding and C<sub>T</sub> form the tuned circuit, the coupling winding sits at the end of the rod. The ferrite antenna receives best with the rod <b>broadside</b> to the direction of the transmitter. For SAQ, seen from Germany, that means roughly east–west. If the rod points at the transmitter, that is where the null is.</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Examples for 17.2 kHz</b>50 mH ↔ 1.7 nF · 20 mH ↔ 4.3 nF</div>
+  <div><b>Orientation</b>Rod broadside to the transmitter, roughly east–west</div>
+  <div><b>Distance</b>at least 1–2 m from tablet, power supply, screen</div>
+</div>
+</div>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h2>Ferrite, loop or wire?</h2>
+<ul style="margin:0;padding-left:1.2em">
+<li style="margin-bottom:8px"><span class="k">Ferrite:</span> small, portable, works indoors and on the balcony, noise sources can be nulled out by rotating. But the effective area is small: the signal is clearly weaker than with a large loop.</li>
+<li style="margin-bottom:8px"><span class="k">Loop:</span> more signal thanks to the large area, just as quiet, but bulky.</li>
+<li><span class="k">Long wire:</span> the most signal and the whole panorama, but the most prone to noise.</li>
+</ul>
+<div class="note" style="margin-top:14px">
+<p><span class="k">To be honest:</span> For SAQ at a distance of several hundred kilometres, a ferrite antenna directly on the headset input is probably only just enough. If tuning doesn't help, a low-noise preamp (e.g. JFET or op-amp) between coupling winding and input is the next step.</p>
+</div>
+</div>
+<div>
+<h2>Construction notes</h2>
+<table class="stack">
+<thead><tr><th>Part</th><th>Value</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Rod</td><td>MnZn, as long as possible</td><td>For 17 kHz use high-permeability MnZn material (e.g. old long-wave rods). Medium-wave NiZn rods work too, but give less.</td></tr>
+<tr><td>Main winding</td><td>some 100 turns</td><td>Enamelled copper wire or litz wire, spread over the middle of the rod. Measure the inductance.</td></tr>
+<tr><td>C<sub>T</sub></td><td>film + trimmer</td><td>As for the loop: fixed film capacitor plus small values for fine tuning.</td></tr>
+<tr><td>Coupling winding</td><td>a few % of turns</td><td>At the end of the rod, slidable: closer to the middle couples more tightly.</td></tr>
+<tr><td>Tuning</td><td>as for the loop</td><td>Move the noise hump in the spectrum to 17.2 kHz with C<sub>T</sub>.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="erde" style="padding-top:0"><div class="wrap">
+<h2>Variant 4: Earth antenna (wire on the ground)</h2>
+<p class="lead" style="font-size:16px">An insulated wire of about 150 m lies on the ground, points towards SAQ and is earthed at both ends. Because the ground is not a perfect conductor, SAQ's ground wave is tilted slightly forward. This produces a weak horizontal field close to the ground in the direction of propagation, which creates a small voltage between the two ground rods. The circuit is the same as for the long wire.</p>
+<div class="sheet" style="margin-top:14px">
+<figure>
+<svg viewBox="0 0 920 390" role="img" aria-label="Earth antenna schematic: insulated wire of about 150 metres on the ground, pointing towards SAQ. At the far end via RT 0.5 to 1 kilohm to a ground rod, at the near end via R1 1 kilohm, anti-parallel diodes and C1 470 nanofarad to the mic contact, there R2 2.2 kilohm to ground. Ground goes to a second ground rod and to Ring 2.">
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30 320H450" stroke="currentColor" stroke-width="1.5"/>
+  <g stroke="currentColor" stroke-width="1" opacity=".45"><path d="M46 322l-12 14"/><path d="M62 322l-12 14"/><path d="M78 322l-12 14"/><path d="M94 322l-12 14"/><path d="M110 322l-12 14"/><path d="M126 322l-12 14"/><path d="M142 322l-12 14"/><path d="M158 322l-12 14"/><path d="M174 322l-12 14"/><path d="M190 322l-12 14"/><path d="M206 322l-12 14"/><path d="M222 322l-12 14"/><path d="M238 322l-12 14"/><path d="M254 322l-12 14"/><path d="M270 322l-12 14"/><path d="M286 322l-12 14"/><path d="M302 322l-12 14"/><path d="M318 322l-12 14"/><path d="M334 322l-12 14"/><path d="M350 322l-12 14"/><path d="M366 322l-12 14"/><path d="M382 322l-12 14"/><path d="M398 322l-12 14"/><path d="M414 322l-12 14"/><path d="M430 322l-12 14"/></g>
+  <path d="M60 312H80M120 312H214M232 312H370V90H420M480 90H630M642 90H800" style="stroke:var(--sig)"/>
+  <path d="M208 300l10 24M226 300l10 24" stroke="currentColor" stroke-width="1.5"/>
+  <rect x="80" y="304" width="40" height="16" stroke="currentColor" style="fill:var(--card)"/>
+  <path d="M60 312V350L54 340M60 350L66 340" stroke="currentColor" stroke-width="2.5"/>
+  <path d="M400 300V350L394 340M400 350L406 340" style="stroke:var(--gnd)" stroke-width="2.5"/>
+  <rect x="420" y="80" width="60" height="20" stroke="currentColor"/>
+  <path d="M540 90V130M500 130H580M500 130V165M500 187V250M580 130V167M580 189V250M500 250H580M540 250V300" stroke="currentColor"/>
+  <path d="M488 165H512L500 187Z M488 187H512" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M568 189H592L580 167Z M568 167H592" stroke="currentColor" fill="currentColor" fill-opacity=".12"/>
+  <path d="M630 72V108M642 72V108" stroke="currentColor" stroke-width="3"/>
+  <path d="M730 90V150M730 220V300" stroke="currentColor"/>
+  <rect x="720" y="150" width="20" height="70" stroke="currentColor"/>
+  <path d="M400 300H800" style="stroke:var(--gnd)"/>
+  <rect x="800" y="50" width="110" height="280" rx="8" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M190 250H60M60 250l12-7M60 250l12 7" stroke="currentColor" stroke-width="1.5"/>
+</g>
+<g fill="currentColor">
+  <circle cx="540" cy="90" r="4.5"/><circle cx="730" cy="90" r="4.5"/>
+  <circle cx="540" cy="300" r="4.5"/><circle cx="730" cy="300" r="4.5"/>
+  <circle cx="800" cy="90" r="4" style="fill:var(--sig)"/><circle cx="800" cy="300" r="4" style="fill:var(--gnd)"/>
+</g>
+<g font-size="14" fill="currentColor">
+  <text x="60" y="236" font-size="12" font-weight="600">Towards SAQ (approx. N to NNE)</text>
+  <text x="150" y="296" font-size="12" font-weight="600" style="fill:var(--sig)">insulated wire, ≈ 150 m</text>
+  <text x="150" y="281" font-size="12" style="fill:var(--mute)">lying on the ground</text>
+  <text x="100" y="296" text-anchor="middle" font-size="12" font-weight="600">R<tspan font-size="10" dy="3">T</tspan></text>
+  <text x="100" y="372" text-anchor="middle" font-size="12" style="fill:var(--mute)">far ground rod</text>
+  <text x="100" y="386" text-anchor="middle" font-size="11" style="fill:var(--mute)">R<tspan font-size="9" dy="2">T</tspan><tspan dy="-2"> 0.5–1 kΩ, optional</tspan></text>
+  <text x="400" y="372" text-anchor="middle" font-size="12" style="fill:var(--mute)">near ground rod (GND)</text>
+  <text x="450" y="70" text-anchor="middle" font-weight="600">R1 1 kΩ</text>
+  <text x="480" y="176" text-anchor="end" font-weight="600">D1</text>
+  <text x="602" y="176" font-weight="600">D2</text>
+  <text x="602" y="192" font-size="12" style="fill:var(--mute)">1N4148</text>
+  <text x="636" y="60" text-anchor="middle" font-weight="600">C1 470 nF</text>
+  <text x="750" y="182" font-weight="600">R2</text>
+  <text x="750" y="198" font-size="12">2.2 kΩ</text>
+  <text x="812" y="86" font-weight="600" style="fill:var(--sig)">Sleeve</text>
+  <text x="812" y="104" font-size="12">Mic</text>
+  <text x="812" y="296" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="812" y="314" font-size="12">Ground</text>
+</g>
+</svg>
+<figcaption>The wire lies in line with SAQ; broadside to that it picks up almost nothing. It doesn't matter which end points at the transmitter. At 150 m the wire is very short for 17.2 kHz (wavelength about 17 km): it is not directional like a Beverage on shortwave, it just receives preferentially along the wire's direction.</figcaption>
+</figure>
+<div class="titleblock">
+  <div><b>Length</b>as long as possible, 100–300 m; the voltage grows with length</div>
+  <div><b>Orientation</b>towards Grimeton, from Germany roughly north to north-northeast</div>
+  <div><b>Grounding</b>one ground rod ≥ 1 m at each end, moist soil helps</div>
+</div>
+</div>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h2>What to expect</h2>
+<ul style="margin:0;padding-left:1.2em">
+<li style="margin-bottom:8px"><span class="k">Quiet:</span> The wire lies in the ground's “shadow” and picks up less local noise from the house, power supplies and lamps than a wire strung up high.</li>
+<li style="margin-bottom:8px"><span class="k">Weak:</span> The wanted signal is clearly smaller than with an elevated long wire. Only trying it shows whether it's enough without a preamp.</li>
+<li><span class="k">Simple:</span> Roll out the wire, drive in two ground rods, done. Also good for a test in a meadow or field.</li>
+</ul>
+<div class="note" style="margin-top:14px">
+<p><span class="k">Tip:</span> As a test, lay the wire once in line with and once broadside to the direction of SAQ. If the 17.2 kHz line stays equally strong, the signal comes from local pickup and not from the ground wave.</p>
+</div>
+</div>
+<div>
+<h2>Construction notes</h2>
+<table class="stack">
+<thead><tr><th>Part</th><th>Value</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Wire</td><td>insulated, any gauge</td><td>Stranded wire or field cable. Bare wire grounds itself along its whole length and then gives nothing.</td></tr>
+<tr><td>Ground rods</td><td>2 pcs, ≥ 1 m</td><td>Copper or galvanised rods. Pour a little water on dry soil.</td></tr>
+<tr><td>R<sub>T</sub></td><td>0.5–1 kΩ</td><td>Optional. Without R<sub>T</sub>, connect the wire directly to the far rod and compare which is quieter.</td></tr>
+<tr><td>Circuit</td><td>as variant 1</td><td>R1, diodes, C1, R2 protect the input and enable headset detection.</td></tr>
+<tr><td>Distance</td><td>&gt; 10 m</td><td>Away from fences, buried cables, water pipes and power lines.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Plug pinout (CTIA)</h2>
+<figure>
+<svg viewBox="0 0 640 190" role="img" aria-label="4-pole jack plug from back to front: Sleeve is mic, Ring 2 is ground, Ring 1 is right, Tip is left.">
+<g stroke="currentColor" stroke-width="1.5">
+  <rect x="14" y="68" width="150" height="56" rx="10" style="fill:var(--card)"/>
+  <rect x="164" y="78" width="132" height="36" style="fill:var(--sig)" fill-opacity=".85"/>
+  <rect x="296" y="78" width="12" height="36" fill="currentColor"/>
+  <rect x="308" y="78" width="80" height="36" style="fill:var(--gnd)" fill-opacity=".85"/>
+  <rect x="388" y="78" width="12" height="36" fill="currentColor"/>
+  <rect x="400" y="78" width="80" height="36" style="fill:var(--card)"/>
+  <rect x="480" y="78" width="12" height="36" fill="currentColor"/>
+  <path d="M492 78H556Q590 78 600 96Q590 114 556 114H492Z" style="fill:var(--card)"/>
+  <path d="M230 120V146M440 120V146M348 72V46M546 72V46" fill="none"/>
+</g>
+<g font-size="14" fill="currentColor" text-anchor="middle">
+  <text x="89" y="101" font-size="12" style="fill:var(--mute)">Cable</text>
+  <text x="230" y="164" font-weight="600" style="fill:var(--sig)">Sleeve</text>
+  <text x="230" y="181" font-size="12">Mic ← C1, R2</text>
+  <text x="440" y="164" font-weight="600">Ring 1</text>
+  <text x="440" y="181" font-size="12" style="fill:var(--mute)">right</text>
+  <text x="348" y="22" font-weight="600" style="fill:var(--gnd)">Ring 2</text>
+  <text x="348" y="38" font-size="12">Ground</text>
+  <text x="546" y="22" font-weight="600">Tip</text>
+  <text x="546" y="38" font-size="12" style="fill:var(--mute)">left</text>
+</g>
+</svg>
+<figcaption>Samsung, Apple and almost all newer devices use CTIA. Older Nokia and Sony devices (OMTP) have mic and ground swapped.</figcaption>
+</figure>
+
+<div class="note g">
+<p><span class="k">Option without soldering a 4-pole plug:</span> a headset splitter cable (4-pole to two 3-pole sockets, mic pink, headphones green). The circuit then goes to an ordinary 3-pole plug: signal to the <span class="sig">Tip</span>, ground to the <span class="gnd">Sleeve</span>, ring unconnected. Fit R2 anyway. Plug your headphones into the green socket to listen along.</p>
+</div>
+</div>
+
+<div>
+<h2>Getting started</h2>
+<ol>
+<li>Build the circuit. Short leads between the parts, keep the antenna away from the device.</li>
+<li>Plug it in. With a 4-pole plug inserted, the device sends audio to the jack and no longer to the speaker. To listen you therefore need headphones on Tip and Ring 1, or the splitter option.</li>
+<li>In SAQ Listener tap the <span class="k">slider icon</span> at the top and select <span class="k">Headset (jack)</span> as the device. Under signal processing choose <span class="k">Unprocessed</span> if the device supports it, otherwise Voice recognition.</li>
+<li><span class="k">SAQ 17.2 kHz</span> and then <span class="k">Start</span>. With the antenna, the noise rises visibly across the whole spectrum. If it stays as low as with the microphone, the headset was not detected: check R2 and the ground on Ring 2.</li>
+<li>If <span class="k">OVERLOAD</span> flashes, increase R1 to 4.7–10 kΩ.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Parts</h2>
+<table class="stack">
+<thead><tr><th>Part</th><th>Value</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>1 kΩ, ¼ W</td><td>Current limiting. 4.7–10 kΩ for a large antenna.</td></tr>
+<tr><td>D1, D2</td><td>1N4148</td><td>Anti-parallel. Any small-signal silicon diode will do.</td></tr>
+<tr><td>C1</td><td>470 nF film</td><td>100 nF–1 µF. Film or ceramic, no electrolytic.</td></tr>
+<tr><td>R2</td><td>2.2 kΩ</td><td>1–4.7 kΩ. Makes the device detect a headset.</td></tr>
+<tr><td>Plug</td><td>3.5 mm, 4-pole</td><td>Or splitter cable plus 3-pole plug.</td></tr>
+<tr><td>Antenna</td><td>5–30 m wire</td><td>As high and clear as possible, away from mains wiring.</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h2>Safety and interference</h2>
+<div class="note">
+<p><span class="k">Never during a thunderstorm.</span> Disconnect the antenna and ground it. R1 and the diodes catch static charge, not lightning.</p>
+<p>The diodes clamp at about ±0.6 V. That protects the input but distorts very strong signals. In that case increase R1 instead.</p>
+</div>
+<div class="note g">
+<p><span class="k">An earth connection improves reception considerably.</span> A long-wire antenna needs a counterpoise. A wire from ground to a ground rod, or to a second wire laid out on the ground, helps a lot.</p>
+<p>If the device is charging from a power supply, that can bring in 50 Hz hum and noise from the supply. Best run tests on battery.</p>
+</div>
+</div>
+</div></section>
+</body>
+</html>

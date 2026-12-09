@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'l10n.dart';
 import 'waterfall.dart';
 
 /// Filter bandwidths, index-compatible with the native DSP (0-1-2).
@@ -24,14 +25,16 @@ enum FilterBw {
 }
 
 enum InputSource {
-  unprocessed('unprocessed', 'Unbearbeitet (empfohlen)'),
-  voiceRecognition('voice_recognition', 'Spracherkennung'),
-  mic('mic', 'Mikrofon (Standard)'),
-  camcorder('camcorder', 'Camcorder');
+  unprocessed('unprocessed', 'Unbearbeitet (empfohlen)', 'Unprocessed (recommended)'),
+  voiceRecognition('voice_recognition', 'Spracherkennung', 'Voice recognition'),
+  mic('mic', 'Mikrofon (Standard)', 'Microphone (default)'),
+  camcorder('camcorder', 'Camcorder', 'Camcorder');
 
-  const InputSource(this.id, this.label);
+  const InputSource(this.id, this.labelDe, this.labelEn);
   final String id;
-  final String label;
+  final String labelDe;
+  final String labelEn;
+  String get label => tr(labelDe, labelEn);
 }
 
 class InputDevice {
@@ -123,7 +126,7 @@ class ReceiverController extends ChangeNotifier {
     final wasRunning = running;
     running = m['running'] as bool;
     if (wasRunning && !running && m['error'] != null) {
-      error = 'Audio gestoppt: ${m['error']}';
+      error = '${tr('Audio gestoppt: ', 'Audio stopped: ')}${m['error']}';
     }
     if (running && showWaterfall) waterfall.addRow(spectrum);
     notifyListeners();

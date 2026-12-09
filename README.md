@@ -1,52 +1,56 @@
 # SAQ Listener
 
-VLF-Empfänger für Android (5–24 kHz), gedacht für die Längstwellen-Station
-**SAQ Grimeton (17,2 kHz)**. Made with Flutter by DL1KVN & Claude.
+VLF receiver for Android (5–24 kHz), made for the very-low-frequency station
+**SAQ Grimeton (17.2 kHz)**. Made with Flutter by DL1KVN & Claude.
 
 <p>
-  <img src="screens/dunkel.png" width="360" alt="Dunkles Design">
-  <img src="screens/hell.png" width="360" alt="Helles Design">
+  <img src="screens/dark.png" width="360" alt="Dark design">
+  <img src="screens/light.png" width="360" alt="Light design">
 </p>
 
-## Funktionen
+English and German UI (switch EN/DE in the app, English is the default).
+Deutsche Oberfläche: in der App oben auf „EN“ tippen.
 
-- Eigene Signalverarbeitung bei 48 kHz: komplexer Mischer, Dezimation auf 12 kHz,
-  komplexe Bandpässe 300 / 1000 / 2400 Hz (Kaiser-Fenster, oberes Seitenband, > 110 dB
-  Spiegelunterdrückung), Interpolation zurück auf 48 kHz
-- Spektrum 5–24 kHz und Wasserfall, Abstimmen per Wischen, Doppeltipp und Schrittknöpfen
-- „Tune SAQ“ sucht den SAQ-Träger um 17,2 kHz und stimmt genau darauf ab
-- KI-CW-Decoder **DeepCW** (ONNX), folgt automatisch der Tonhöhe
-- Hintergrund-Empfang als Foreground-Service mit Benachrichtigung
-- Eingang und Ausgang wählbar und gespeichert (Mikrofon, Headset-Klinke, USB-Soundkarte;
-  Lautsprecher auch bei gestecktem Kabel)
-- Helles und dunkles Design, Info-Seite zum Antennenanschluss (offline)
-- Eingebautes Testsignal „VVV DE SAQ“ auf 17,2 kHz
+## Features
 
-## Aufbau
+- Own signal processing at 48 kHz: complex mixer, decimation to 12 kHz, complex band-pass
+  filters 300 / 1000 / 2400 Hz (Kaiser window, upper sideband, > 110 dB image rejection),
+  interpolation back to 48 kHz
+- Spectrum 5–24 kHz and waterfall; tune by swiping, double-tap or step buttons
+- "Tune SAQ" finds the SAQ carrier around 17.2 kHz and tunes exactly onto it
+- AI CW decoder **DeepCW** (ONNX), follows the pitch automatically
+- Background reception as a foreground service with notification
+- Selectable and remembered input and output (microphone, headset jack, USB sound card;
+  speaker even with a cable plugged in)
+- Light and dark design, offline info page on connecting antennas (long wire, tuned loop,
+  ferrite rod, earth antenna)
+- Built-in test signal "VVV DE SAQ" on 17.2 kHz
 
-| Pfad | Inhalt |
+## Layout
+
+| Path | Contents |
 |---|---|
-| `lib/` | Flutter-Oberfläche (Spektrum, Wasserfall, Decoder, Splash, Theme) |
-| `android/app/src/main/kotlin/` | Audio-Engine, DSP (`SaqDsp.kt`), Service, Decoder-Anbindung, Info-Seite |
-| `android/app/src/main/cpp/` | DeepCW (`cw_deep.cpp`) und JNI-Brücke |
-| `android/app/src/main/assets/` | ONNX-Modelle des Decoders, Antennen-Seite |
-| `docs/` | Anschlussskizze für Antennen (Langdraht, Loop, Ferrit, Erdantenne) |
-| `test_signals/` | Test-WAVs mit 17,2 kHz (Träger und Morse) |
+| `lib/` | Flutter UI (spectrum, waterfall, decoder, splash, theme, EN/DE texts) |
+| `android/app/src/main/kotlin/` | Audio engine, DSP (`SaqDsp.kt`), service, decoder binding, info page |
+| `android/app/src/main/cpp/` | DeepCW (`cw_deep.cpp`) and JNI bridge |
+| `android/app/src/main/assets/` | Decoder ONNX models, antenna pages (EN/DE) |
+| `docs/` | Antenna connection sheets (EN/DE) |
+| `test_signals/` | Test WAVs at 17.2 kHz (carrier and Morse) |
 
-## Bauen
+## Build
 
 ```
 flutter build apk --release --split-per-abi
 ```
 
-Beim ersten Build lädt CMake das `onnxruntime-android`-AAR (1.20.0) für die Header.
-DSP-Tests: `cd android && ./gradlew :app:testDebugUnitTest`
+On the first build CMake downloads the `onnxruntime-android` AAR (1.20.0) for its headers.
+DSP tests: `cd android && ./gradlew :app:testDebugUnitTest`
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE). Ohne Gewähr.
+MIT, see [LICENSE](LICENSE). No warranty.
 
-Fremdkomponenten: DeepCW (MIT, Copyright (c) 2026 e04, github.com/e04/deepcw-engine),
+Third-party: DeepCW (MIT, Copyright (c) 2026 e04, github.com/e04/deepcw-engine),
 ONNX Runtime (MIT, Microsoft), Flutter (BSD).
 
-Die Idee eines Soundkarten-Empfängers für SAQ stammt von *SAQrx* von Johan Bodin SM6LKM.
+The idea of a sound-card receiver for SAQ comes from *SAQrx* by Johan Bodin SM6LKM.
