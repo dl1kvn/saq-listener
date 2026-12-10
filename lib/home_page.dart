@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'receiver.dart';
@@ -83,9 +84,9 @@ class _HomePageState extends State<HomePage> {
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded),
               onSelected: (v) => switch (v) {
-                'help' => _showText(tr('Bedienung', 'Help'), isDe ? helpText : helpTextEn),
+                'help' => _showText(tr('Bedienung', 'Help'), helpFor(isDe)),
                 'antenna' => rx.openInfo(isDe ? 'antenne.html' : 'antenna_en.html', dark: dark),
-                'about' => _showText(tr('Über SAQ Listener', 'About SAQ Listener'), isDe ? aboutText : aboutTextEn),
+                'about' => _showText(tr('Über SAQ Listener', 'About SAQ Listener'), aboutFor(isDe)),
                 'cpu' => rx.setShowCpuLoad(!rx.showCpuLoad),
                 'wf' => rx.setShowWaterfall(!rx.showWaterfall),
                 'test' => rx.setTestSignal(!rx.testSignal),
@@ -171,7 +172,11 @@ class _HomePageState extends State<HomePage> {
     final unprocessed = await rx.unprocessedSupported();
     final routed = await rx.routedOutput();
     if (!mounted) return;
-    var src = rx.source;
+    // Windows knows only raw capture or its default processing, and always
+    // plays on the default output.
+    final windows = defaultTargetPlatform == TargetPlatform.windows;
+    final sources = windows ? const [InputSource.unprocessed, InputSource.mic] : InputSource.values;
+    var src = sources.contains(rx.source) ? rx.source : InputSource.unprocessed;
     int? dev = rx.deviceId;
     var out = rx.output;
     await showDialog<void>(
@@ -200,12 +205,17 @@ class _HomePageState extends State<HomePage> {
                   groupValue: src,
                   onChanged: (v) => setD(() => src = v!),
                   child: Column(children: [
-                    for (final s in InputSource.values)
+                    for (final s in sources)
                       RadioListTile<InputSource>(
                         value: s,
-                        title: Text(s.label),
+                        title: Text(windows && s == InputSource.mic
+                            ? tr('Standard (mit Windows-Effekten)', 'Default (with Windows effects)')
+                            : s.label),
                         subtitle: s == InputSource.unprocessed && !unprocessed
-                            ? Text(tr('Vom Gerät nicht unterstützt – nutzt Spracherkennung', 'Not supported by this device – uses voice recognition'))
+                            ? Text(windows
+                                ? tr('Vom Standard-Eingang nicht unterstützt – nutzt die Standard-Verarbeitung',
+                                    'Not supported by the default input – uses the default processing')
+                                : tr('Vom Gerät nicht unterstützt – nutzt Spracherkennung', 'Not supported by this device – uses voice recognition'))
                             : null,
                         dense: true,
                       ),
@@ -222,21 +232,23 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(tr('Ausgang', 'Output'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                RadioGroup<String>(
-                  groupValue: out,
-                  onChanged: (v) => setD(() => out = v!),
-                  child: Column(children: [
-                    RadioListTile<String>(value: 'auto', title: Text(tr('Automatisch', 'Automatic')), dense: true),
-                    RadioListTile<String>(
-                      value: 'speaker',
-                      title: Text(tr('Lautsprecher', 'Speaker')),
-                      subtitle: Text(tr('auch wenn ein Kabel an der Klinke steckt', 'even with a cable in the jack')),
-                      dense: true,
-                    ),
-                    RadioListTile<String>(value: 'jack', title: Text(tr('Klinke', 'Jack')), dense: true),
-                  ]),
-                ),
+                if (!windows) ...[
+                  Text(tr('Ausgang', 'Output'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  RadioGroup<String>(
+                    groupValue: out,
+                    onChanged: (v) => setD(() => out = v!),
+                    child: Column(children: [
+                      RadioListTile<String>(value: 'auto', title: Text(tr('Automatisch', 'Automatic')), dense: true),
+                      RadioListTile<String>(
+                        value: 'speaker',
+                        title: Text(tr('Lautsprecher', 'Speaker')),
+                        subtitle: Text(tr('auch wenn ein Kabel an der Klinke steckt', 'even with a cable in the jack')),
+                        dense: true,
+                      ),
+                      RadioListTile<String>(value: 'jack', title: Text(tr('Klinke', 'Jack')), dense: true),
+                    ]),
+                  ),
+                ],
                 if (routed.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),

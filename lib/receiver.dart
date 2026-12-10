@@ -43,7 +43,8 @@ class InputDevice {
   final String name;
 }
 
-/// Talks to the native audio/DSP engine (android/.../MainActivity.kt).
+/// Talks to the native audio/DSP engine (android/.../MainActivity.kt,
+/// windows/runner/saq_channels.cpp).
 class ReceiverController extends ChangeNotifier {
   static const _control = MethodChannel('saqrx/control');
   static const _events = EventChannel('saqrx/spectrum');

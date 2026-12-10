@@ -1,7 +1,7 @@
 name: saqrx
 description: "SAQ Panoramic VLF Receiver - Android port of SM6LKM's SAQrx."
 publish_to: 'none'
-version: 0.2.1+5000
+version: 0.2.2+5001
 
 environment:
   sdk: ^3.13.5

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 const helpText = '''ABSTIMMEN
 • Im Spektrum waagerecht wischen: verschiebt Oszillator (LO) und Durchlassbereich.
 • Doppeltippen ins Spektrum: legt die Filtermitte auf diese Frequenz.
@@ -99,3 +101,54 @@ SAQ Listener is released under the MIT License, Copyright (c) 2026 DL1KVN.
 
 NO WARRANTY
 The software is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. The authors are not liable for any damage arising from its use – including damage to devices caused by connected antennas. Use at your own risk.''';
+
+// ---- Windows: the same texts with the Android-only sections replaced ----
+
+/// Help text for the current platform and language.
+String helpFor(bool de) {
+  final text = de ? helpText : helpTextEn;
+  if (defaultTargetPlatform != TargetPlatform.windows) return text;
+  return _replaceSections(text, de ? _helpWinDe : _helpWinEn);
+}
+
+/// About text for the current platform and language.
+String aboutFor(bool de) {
+  final text = de ? aboutText : aboutTextEn;
+  if (defaultTargetPlatform != TargetPlatform.windows) return text;
+  return text
+      .replaceFirst('VLF-Empfänger für Android', 'VLF-Empfänger für Windows')
+      .replaceFirst('VLF receiver for Android', 'VLF receiver for Windows');
+}
+
+/// Replaces sections (blocks separated by a blank line) by their heading,
+/// the first line of the block; a null body drops the section.
+String _replaceSections(String text, Map<String, String?> sections) {
+  final out = <String>[];
+  for (final block in text.split('\n\n')) {
+    final heading = block.split('\n').first;
+    if (!sections.containsKey(heading)) {
+      out.add(block);
+    } else if (sections[heading] != null) {
+      out.add('$heading\n${sections[heading]}');
+    }
+  }
+  return out.join('\n\n');
+}
+
+const _helpWinDe = <String, String?>{
+  'AUSGANGSVERSTÄRKUNG': 'Mit −/+ in 10-dB-Schritten (0 bis +50 dB). Die Lautstärke regelst du in Windows. Die Lautsprecher-Taste schaltet den Ausgang stumm. Das Spektrum läuft dabei weiter, praktisch gegen akustische Rückkopplung vom Lautsprecher ins Mikrofon.',
+  'AUDIO-EINGANG UND -AUSGANG':
+      'Über das Regler-Symbol oben wählst du den Eingang (Mikrofon- oder Line-Eingang, USB-Soundkarte) und die Signalverarbeitung. „Unbearbeitet“ schaltet, falls vom Gerät unterstützt, die Windows-Effekte wie Rauschunterdrückung und automatische Pegelregelung ab. Prüfe außerdem in den Windows-Soundeinstellungen, dass für den Eingang keine Verbesserungen aktiv sind.\n'
+      'Der Ton läuft über das Standard-Ausgabegerät von Windows; unten im Dialog steht, welches das gerade ist.\n'
+      'Wie die Antenne angeschlossen wird, zeigt „Antenne anschließen“ im Menü.',
+  'HINTERGRUND-EMPFANG': 'Der Empfang läuft weiter, wenn das Fenster minimiert ist oder du in anderen Programmen arbeitest. Er endet mit „Stopp“ oder beim Schließen des Fensters.',
+};
+
+const _helpWinEn = <String, String?>{
+  'OUTPUT GAIN': '−/+ in 10 dB steps (0 to +50 dB). Set the volume in Windows. The speaker button mutes the output. The spectrum keeps running, handy against acoustic feedback from the speaker into the microphone.',
+  'AUDIO INPUT AND OUTPUT':
+      'The slider icon at the top selects the input (microphone or line input, USB sound card) and the signal processing. "Unprocessed" switches off the Windows effects such as noise suppression and automatic gain control, if the device supports it. Also check in the Windows sound settings that no enhancements are active for the input.\n'
+      'The sound plays on the Windows default output device; the bottom of the dialog shows which one that is.\n'
+      'How to connect an antenna is shown under "Connecting an antenna" in the menu.',
+  'BACKGROUND RECEPTION': 'Reception continues while the window is minimised or you work in other programs. It ends with "Stop" or when the window is closed.',
+};

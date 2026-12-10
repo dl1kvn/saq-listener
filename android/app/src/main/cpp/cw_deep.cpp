@@ -20,12 +20,22 @@
 // windows/deepcw/cw_deep.cpp. Statt windows.h laedt dlopen die
 // libonnxruntime.so aus dem onnxruntime-android-AAR; die Modelle liegen in
 // einem Ordner, den die App beim Anlegen nennt (cwsk_create_in).
+// Unter Windows (SAQ Listener fuer Windows) kommt onnxruntime.dll aus dem
+// Ordner der exe; die Datei wird dort direkt in den Runner gelinkt.
 //
 // Dieselbe Schnittstelle wie cwskimmer.dll (cwsk_*). Die Aufrufe kommen
 // aus dem Aufnahme-Isolate; das Netz rechnet in einem eigenen Faden,
 // damit die Aufnahme nie wartet.
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
 #include <dlfcn.h>
+#endif
 
 #include <onnxruntime_c_api.h>
 
@@ -43,7 +53,11 @@
 #include <thread>
 #include <vector>
 
+#ifdef _WIN32
+#define CWSK_API extern "C"
+#else
 #define CWSK_API extern "C" __attribute__((visibility("default"))) __attribute__((used))
+#endif
 
 namespace {
 
@@ -506,22 +520,56 @@ struct Onnx {
     return false;
   }
 
+#ifdef _WIN32
+  // Ein onnxruntime.dll in System32 (Windows ML) hat eine andere Version:
+  // darum mit vollem Pfad aus dem Ordner der exe laden.
+  static constexpr const char* kLib = "onnxruntime.dll";
+
+  static void* openLib(std::string& why) {
+    wchar_t path[MAX_PATH];
+    const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    std::wstring dir(path, n);
+    dir.erase(dir.find_last_of(L"\\/") + 1);
+    HMODULE h = LoadLibraryExW((dir + L"onnxruntime.dll").c_str(), nullptr,
+                               LOAD_WITH_ALTERED_SEARCH_PATH);
+    if (h == nullptr) why = "Fehler " + std::to_string(GetLastError());
+    return h;
+  }
+
+  static void* symbol(void* lib, const char* name) {
+    return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(lib), name));
+  }
+#else
+  static constexpr const char* kLib = "libonnxruntime.so";
+
+  static void* openLib(std::string& why) {
+    void* h = dlopen(kLib, RTLD_NOW | RTLD_LOCAL);
+    if (h == nullptr) {
+      const char* e = dlerror();
+      why = e ? e : "?";
+    }
+    return h;
+  }
+
+  static void* symbol(void* lib, const char* name) { return dlsym(lib, name); }
+#endif
+
   bool init(std::string& err) {
-    dll = dlopen("libonnxruntime.so", RTLD_NOW | RTLD_LOCAL);
+    std::string why;
+    dll = openLib(why);
     if (dll == nullptr) {
-      const char* why = dlerror();
-      err = std::string("libonnxruntime.so fehlt: ") + (why ? why : "?");
+      err = std::string(kLib) + " fehlt: " + why;
       return false;
     }
     using GetBase = const OrtApiBase*(ORT_API_CALL*)();
-    auto getBase = reinterpret_cast<GetBase>(dlsym(dll, "OrtGetApiBase"));
+    auto getBase = reinterpret_cast<GetBase>(symbol(dll, "OrtGetApiBase"));
     if (getBase == nullptr) {
-      err = "libonnxruntime.so ist unbrauchbar";
+      err = std::string(kLib) + " ist unbrauchbar";
       return false;
     }
     api = getBase()->GetApi(ORT_API_VERSION);
     if (api == nullptr) {
-      err = "libonnxruntime.so hat die falsche Version";
+      err = std::string(kLib) + " hat die falsche Version";
       return false;
     }
     return check(api->CreateEnv(ORT_LOGGING_LEVEL_ERROR, "deepcw", &env), err) &&
@@ -534,7 +582,15 @@ struct Onnx {
 
   OrtSession* load(const std::string& model, std::string& err) {
     OrtSession* session = nullptr;
+#ifdef _WIN32
+    // ORTCHAR_T ist hier wchar_t: der Pfad kommt als UTF-8.
+    const int len = MultiByteToWideChar(CP_UTF8, 0, model.c_str(), -1, nullptr, 0);
+    std::wstring path(len > 0 ? len - 1 : 0, L'\0');
+    if (len > 1) MultiByteToWideChar(CP_UTF8, 0, model.c_str(), -1, path.data(), len);
+    if (!check(api->CreateSession(env, path.c_str(), options, &session), err)) {
+#else
     if (!check(api->CreateSession(env, model.c_str(), options, &session), err)) {
+#endif
       return nullptr;
     }
     return session;
