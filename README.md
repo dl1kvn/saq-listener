@@ -1,7 +1,15 @@
 # SAQ Listener
 
-VLF receiver for Android and Windows (5–24 kHz), made for the very-low-frequency station
+Sound-card VLF receiver for Android and Windows (5–24 kHz), made for the very-low-frequency station
 **SAQ Grimeton (17.2 kHz)**. Made with Flutter by DL1KVN & Claude.
+
+> **This is a sound-card receiver.** Your phone or PC has no radio hardware for VLF:
+> SAQ Listener digitises the antenna signal through the **audio input** (headset jack,
+> microphone/line input or USB sound card) at 48 kHz and does all the radio work in software.
+> Without an antenna connected to the audio input through a small protection circuit, it
+> receives nothing. The built-in microphone does not pick up radio signals.
+> Please read the [requirements](#requirements-sound-card-receiver) and build one of the
+> [antenna circuits](https://dl1kvn.github.io/saq-listener/antenna-connection_en.html) first.
 
 ## Download
 
@@ -21,6 +29,51 @@ All versions, smaller per-device APKs and release notes: [Releases](https://gith
 
 English and German UI (switch EN/DE in the app, English is the default).
 Deutsche Oberfläche: in der App oben auf „EN“ tippen.
+
+## Requirements (sound-card receiver)
+
+SAQ transmits on 17.2 kHz, i.e. inside the audio range. Any audio input that samples at
+48 kHz can in principle "hear" it, provided an antenna is connected and the input passes
+signals up to about 20 kHz. What you need:
+
+1. **An antenna on the audio input.** Long wire (5–30 m), tuned loop, ferrite rod or earth
+   antenna. Schematics, part values, tuning and plug pinout:
+   **[Antenna connection – circuits (English)](https://dl1kvn.github.io/saq-listener/antenna-connection_en.html)**
+   · **[Antennenanschluss – Schaltungen (Deutsch)](https://dl1kvn.github.io/saq-listener/anschluss-antenne.html)**
+   (source files in [`docs/`](docs/); the same pages are built into the app under
+   "Connecting an antenna" in the menu).
+2. **The protection and matching circuit.** Never connect a wire antenna directly to the
+   jack. A series resistor and two antiparallel diodes clamp static charges and strong signals
+   to about ±0.6 V, a capacitor blocks the microphone bias voltage, and on a phone a 2.2 kΩ
+   resistor makes the device detect a headset, so that it switches from the built-in microphone
+   to the jack.
+3. **A suitable input.**
+   - *Android:* 3.5 mm headset jack (4-pole, CTIA pinout) or a USB-C audio adapter / USB sound
+     card with a microphone input. Not every adapter passes 17 kHz unattenuated: if the noise
+     in the spectrum drops off well below 20 kHz, try another one.
+   - *Windows:* microphone or line input of the sound card, or a USB sound card. The diodes are
+     required here too. Choose "Unprocessed" in the app's audio dialog and switch off audio
+     enhancements for the input in the Windows sound settings, so that noise suppression,
+     AGC or echo cancellation do not distort the signal.
+4. **A quiet location.** Switching power supplies, LED lamps, screens and chargers radiate
+   strongly at VLF. Keep the antenna (and especially a ferrite rod) at least 1–2 m away from
+   the device and its charger; outdoors and on battery power works best.
+5. **Realistic expectations.** SAQ transmits only on a few days a year (e.g. Alexanderson Day
+   in summer, Christmas Eve); the dates are announced on [alexander.n.se](https://alexander.n.se).
+   In between, use the built-in test signal, or check your antenna with the other VLF
+   transmitters visible in the spectrum (18–24 kHz). Several hundred kilometres from Grimeton
+   a ferrite rod directly on the input is only just enough; a large loop or a long wire gives
+   much more signal.
+
+Use at your own risk: the authors are not liable for damage to devices caused by connected
+antennas (see the [license](LICENSE)).
+
+**Deutsch, kurz:** SAQ Listener ist ein *Soundkarten-Empfänger*. Das Antennensignal geht
+über eine kleine Schutzschaltung in den Audioeingang (Headset-Buchse, Mikrofon-/Line-Eingang,
+USB-Soundkarte); ohne Antenne am Eingang empfängt die App nichts, das eingebaute Mikrofon
+nimmt keine Funksignale auf. Niemals einen Draht ohne Vorwiderstand und Dioden direkt
+anschließen. Schaltungen, Bauteilwerte und Abgleich:
+[Antennenanschluss – Schaltungen](https://dl1kvn.github.io/saq-listener/anschluss-antenne.html).
 
 ## Features
 
@@ -48,7 +101,7 @@ Deutsche Oberfläche: in der App oben auf „EN“ tippen.
 | `android/app/src/main/assets/` | Decoder ONNX models, antenna pages (EN/DE) – also used by the Windows build |
 | `windows/runner/` | Windows: WASAPI audio, DSP port (`saq_dsp.cpp`), channels to Flutter |
 | `windows/installer/` | Windows setup (Inno Setup) and its build script |
-| `docs/` | Antenna connection sheets (EN/DE) |
+| `docs/` | Antenna connection sheets (EN/DE), served at [dl1kvn.github.io/saq-listener](https://dl1kvn.github.io/saq-listener/antenna-connection_en.html) |
 | `test_signals/` | Test WAVs at 17.2 kHz (carrier and Morse) |
 
 ## Build
