@@ -22,6 +22,9 @@ extension type _Frame._(JSObject _) implements JSObject {
   external double get cpu;
   external bool get running;
   external String? get error;
+  external String get cw;
+  external String get decoder;
+  external double get pitch;
 }
 
 /// Keys whose values the Dart side reads as int (JS has only doubles).
@@ -66,9 +69,9 @@ void registerWebBackend() {
           'cpu': f.cpu,
           'running': f.running,
           'error': f.error,
-          'cw': '',
-          'decoder': 'off',
-          'pitch': 0.0,
+          'cw': f.cw,
+          'decoder': f.decoder,
+          'pitch': f.pitch,
         });
       });
     },

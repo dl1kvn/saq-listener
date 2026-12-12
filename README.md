@@ -41,8 +41,8 @@ cancellation module for that source, and check in `pavucontrol` that the input l
 – Chrome, Edge or another Chromium browser on a PC (Firefox may refuse 48 kHz input on some
 sound cards). Allow microphone access, then choose the sound-card input your antenna is connected to.
 The browser version switches off echo cancellation, noise suppression and automatic gain,
-and runs the same signal processing as the apps (spectrum, waterfall, filters, test signal).
-It has **no DeepCW decoder**; for that use one of the apps.
+and runs the same signal processing as the apps (spectrum, waterfall, filters, test signal)
+and the CW decoder DeepCW. The decoder (about 26 MB) is downloaded only when you switch it on.
 
 All versions, smaller per-device APKs and release notes: [Releases](https://github.com/dl1kvn/saq-listener/releases)
 
@@ -112,7 +112,7 @@ anschließen. Schaltungen, Bauteilwerte und Abgleich:
 - Selectable and remembered input and output (microphone, headset jack, USB sound card;
   speaker even with a cable plugged in); on Windows any input, raw mode without Windows effects
 - Windows and Linux: fixed phone-sized window, same features (Linux: any PulseAudio/PipeWire input)
-- Browser version at [qlogger.de/saq](https://qlogger.de/saq/): same receiver (DSP in an AudioWorklet), without the CW decoder
+- Browser version at [qlogger.de/saq](https://qlogger.de/saq/): same receiver (DSP in an AudioWorklet) and DeepCW decoder (ONNX Runtime Web in a Web Worker)
 - Light and dark design, offline info page on connecting antennas (long wire, tuned loop,
   ferrite rod, earth antenna)
 - Built-in test signal "VVV DE SAQ" on 17.2 kHz
@@ -129,7 +129,7 @@ anschließen. Schaltungen, Bauteilwerte und Abgleich:
 | `windows/installer/` | Windows setup (Inno Setup) and its build script |
 | `linux/runner/` | Linux: PulseAudio audio, channels to Flutter (DSP and decoder shared with `windows/runner/`) |
 | `linux/packaging/` | Linux tarball build script, menu entry install/uninstall |
-| `web/` | Browser version: page, `saq_audio.js` (audio input, settings), `saq_worklet.js` (DSP port in an AudioWorklet) |
+| `web/` | Browser version: page, `saq_audio.js` (audio input, settings), `saq_worklet.js` (DSP port in an AudioWorklet), `cw_worker.js` (DeepCW port in a Web Worker) |
 | `web_build/` | Browser build and FTP upload scripts |
 | `docs/` | Antenna connection sheets (EN/DE), served at [dl1kvn.github.io/saq-listener](https://dl1kvn.github.io/saq-listener/antenna-connection_en.html) |
 | `test_signals/` | Test WAVs at 17.2 kHz (carrier and Morse) |
@@ -177,6 +177,8 @@ powershell -ExecutionPolicy Bypass -File web_build\build_web.ps1 -BaseHref /saq/
 
 writes `build\web` (copy its contents, including `.htaccess`, to the web server). The DSP runs in
 `web/saq_worklet.js`, a JavaScript port of `saq_dsp.cpp`: change it together with the other two.
+The decoder runs in `web/cw_worker.js`, a JavaScript port of `cw_deep.cpp` (change both together);
+the script copies `model.onnx` and downloads `onnxruntime-web` (1.20.0, SHA-256 checked) from npm.
 The page needs HTTPS (or localhost) for microphone access.
 
 ## License

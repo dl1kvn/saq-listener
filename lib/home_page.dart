@@ -134,7 +134,7 @@ class _HomePageState extends State<HomePage> {
               ]),
             );
             final header = _FreqHeader(rx: rx);
-            final Widget decoder = kIsWeb ? const SizedBox.shrink() : _DecoderPanel(rx: rx);
+            final decoder = _DecoderPanel(rx: rx);
             final controls = _Controls(rx: rx);
             if (o == Orientation.landscape) {
               return Row(children: [

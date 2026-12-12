@@ -183,7 +183,9 @@ class SaqDsp {
     return out;
   }
 
-  process(input, output, n) {
+  /// [demod] (optional) gets the demodulated signal before gain and mute,
+  /// for the CW decoder (like SaqDsp::Process).
+  process(input, output, n, demod) {
     const f = this.lo;
     if (f !== this.stepFreq) {
       this.stepFreq = f;
@@ -247,6 +249,7 @@ class SaqDsp {
       for (let j = this.phase, q = this.audioPos; j < nLp; j += kDecim, q++) o += lp[j] * audio[q];
       o *= kDecim;
       output[k] = o * gain;
+      if (demod) demod[k] = o;
 
       // spectrum of the raw input
       this.fftRe[this.fftPos++] = x;
@@ -319,11 +322,19 @@ class SaqProcessor extends AudioWorkletProcessor {
     this.sinceFrame = 0;
     this.busyMs = 0;
     this.cpu = 0;
+    // CW decoder: demodulated signal in blocks of kFrameSamples to the main
+    // thread, which hands them on to web/cw_worker.js
+    this.decoder = false;
+    this.demod = new Float32Array(128);
+    this.decBuf = null;
+    this.decPos = 0;
     this.port.onmessage = (e) => this.apply(e.data);
   }
 
-  /// Control state from the main thread: {lo, bw, gain, muted, test}.
+  /// Control state from the main thread: {lo, bw, gain, muted, test, decoder}.
   apply(s) {
+    this.decoder = !!s.decoder;
+    if (!this.decoder) this.decBuf = null;
     this.dsp.lo = s.lo;
     this.dsp.bw = s.bw;
     this.dsp.gain = gainFactor(s.gain);
@@ -343,7 +354,9 @@ class SaqProcessor extends AudioWorkletProcessor {
 
     const t0 = now();
     if (this.test) this.test.mixInto(input, n);
-    this.dsp.process(input, out[0], n);
+    if (this.demod.length < n) this.demod = new Float32Array(n);
+    this.dsp.process(input, out[0], n, this.decoder ? this.demod : null);
+    if (this.decoder) this.collect(n);
     for (let ch = 1; ch < out.length; ch++) out[ch].set(out[0]);
     this.busyMs += now() - t0;
 
@@ -360,5 +373,19 @@ class SaqProcessor extends AudioWorkletProcessor {
     return true;
   }
 }
+
+SaqProcessor.prototype.collect = function (n) {
+  for (let k = 0; k < n; k++) {
+    if (!this.decBuf) {
+      this.decBuf = new Float32Array(kFrameSamples);
+      this.decPos = 0;
+    }
+    this.decBuf[this.decPos++] = this.demod[k];
+    if (this.decPos === kFrameSamples) {
+      this.port.postMessage({ demod: this.decBuf }, [this.decBuf.buffer]);
+      this.decBuf = null;
+    }
+  }
+};
 
 registerProcessor('saq-processor', SaqProcessor);

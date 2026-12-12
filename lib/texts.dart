@@ -190,7 +190,7 @@ const _helpLinuxEn = <String, String?>{
   'BACKGROUND RECEPTION': 'Reception continues while the window is minimised or you work in other programs. It ends with "Stop" or when the window is closed.',
 };
 
-// ---- Browser: microphone via the browser, no CW decoder ----
+// ---- Browser: microphone via the browser, decoder loaded on first use ----
 
 const _helpWebDe = <String, String?>{
   'AUSGANGSVERSTÄRKUNG': 'Mit −/+ in 10-dB-Schritten (0 bis +50 dB). Die Lautstärke regelst du am Rechner. Die Lautsprecher-Taste schaltet den Ausgang stumm. Das Spektrum läuft dabei weiter, praktisch gegen akustische Rückkopplung vom Lautsprecher ins Mikrofon.',
@@ -198,7 +198,7 @@ const _helpWebDe = <String, String?>{
       'Beim ersten Start fragt der Browser, ob die Seite das Mikrofon benutzen darf: erlauben. Über das Regler-Symbol oben wählst du den Eingang (Mikrofon- oder Line-Eingang, USB-Soundkarte). Rauschunterdrückung, Echo-Unterdrückung und automatische Pegelregelung des Browsers werden abgeschaltet. Der Eingang sollte mit 48 kHz laufen; am zuverlässigsten klappt das in Chrome oder Edge. Prüfe außerdem in den Toneinstellungen des Systems, dass für den Eingang keine Verbesserungen aktiv sind.\n'
       'Der Ton läuft über das Standard-Ausgabegerät.\n'
       'Wie die Antenne angeschlossen wird, zeigt „Antenne anschließen“ im Menü.',
-  'CW-DECODER UND WASSERFALL': 'Unter dem Spektrum läuft ein Wasserfall (abschaltbar im Menü). Ohne Antenne kannst du im Menü das Testsignal „VVV DE SAQ“ auf 17,2 kHz einschalten. Den CW-Decoder DeepCW enthält die Browser-Version nicht; er steckt in den Apps für Android, Windows und Linux: github.com/dl1kvn/saq-listener',
+  'CW-DECODER UND WASSERFALL': 'Der Schalter „CW-Decoder“ lädt ein neuronales Netz (DeepCW), das das empfangene Morsesignal mitliest. Es folgt automatisch der stärksten Linie im Filter und schreibt etwa 1,5 Sekunden hinterher. Beim ersten Einschalten lädt der Browser das Netz und ONNX Runtime (zusammen etwa 26 MB), das dauert je nach Verbindung einige Sekunden; danach kommt es meist aus dem Browser-Cache. Auf langsamen Rechnern kann der Decoder nicht mithalten und überspringt dann Stücke. Unter dem Spektrum läuft ein Wasserfall (abschaltbar im Menü). Ohne Antenne kannst du im Menü das Testsignal „VVV DE SAQ“ auf 17,2 kHz einschalten.',
   'HINTERGRUND-EMPFANG': 'Der Empfang läuft weiter, solange der Tab offen ist, auch im Hintergrund. Er endet mit „Stopp“ oder beim Schließen des Tabs. Auf Smartphones beenden manche Browser den Ton, wenn der Bildschirm ausgeht: dafür gibt es die Android-App.',
 };
 
@@ -208,7 +208,7 @@ const _helpWebEn = <String, String?>{
       'On the first start the browser asks whether the page may use the microphone: allow it. The slider icon at the top selects the input (microphone or line input, USB sound card). The browser\'s noise suppression, echo cancellation and automatic gain control are switched off. The input should run at 48 kHz; this works most reliably in Chrome or Edge. Also check in the system sound settings that no enhancements are active for the input.\n'
       'The sound plays on the default output device.\n'
       'How to connect an antenna is shown under "Connecting an antenna" in the menu.',
-  'CW DECODER AND WATERFALL': 'Below the spectrum runs a waterfall (can be switched off in the menu). Without an antenna you can switch on the test signal "VVV DE SAQ" on 17.2 kHz in the menu. The browser version has no DeepCW CW decoder; it is in the apps for Android, Windows and Linux: github.com/dl1kvn/saq-listener',
+  'CW DECODER AND WATERFALL': 'The "CW decoder" switch loads a neural network (DeepCW) that copies the received Morse signal. It automatically follows the strongest line in the filter and lags about 1.5 seconds behind. The first time you switch it on, the browser downloads the network and ONNX Runtime (about 26 MB together), which takes a few seconds depending on the connection; after that it usually comes from the browser cache. On slow computers the decoder may not keep up and then skips parts. Below the spectrum runs a waterfall (can be switched off in the menu). Without an antenna you can switch on the test signal "VVV DE SAQ" on 17.2 kHz in the menu.',
   'BACKGROUND RECEPTION': 'Reception continues while the tab is open, also in the background. It ends with "Stop" or when the tab is closed. On phones some browsers stop the sound when the screen turns off: use the Android app for that.',
 };
 
@@ -289,6 +289,6 @@ const _helpWebSv = <String, String?>{
       'Vid första starten frågar webbläsaren om sidan får använda mikrofonen: tillåt det. Med reglagesymbolen upptill väljer du ingång (mikrofon- eller linjeingång, USB-ljudkort). Webbläsarens brusreducering, ekoreducering och automatiska nivåreglering stängs av. Ingången bör köra med 48 kHz; det fungerar säkrast i Chrome eller Edge. Kontrollera dessutom i systemets ljudinställningar att inga förbättringar är aktiva för ingången.\n'
       'Ljudet spelas på standardenheten för uppspelning.\n'
       'Hur antennen ansluts visas under ”Ansluta en antenn” i menyn.',
-  'CW-AVKODARE OCH VATTENFALL': 'Under spektrumet visas ett vattenfall (kan stängas av i menyn). Utan antenn kan du slå på testsignalen ”VVV DE SAQ” på 17,2 kHz i menyn. Webbläsarversionen har ingen CW-avkodare (DeepCW); den finns i apparna för Android, Windows och Linux: github.com/dl1kvn/saq-listener',
+  'CW-AVKODARE OCH VATTENFALL': 'Brytaren ”CW-avkodare” laddar ett neuralt nätverk (DeepCW) som läser den mottagna morsesignalen. Det följer automatiskt den starkaste linjen i filtret och ligger ungefär 1,5 sekunder efter. Första gången du slår på den laddar webbläsaren ner nätverket och ONNX Runtime (tillsammans cirka 26 MB), vilket tar några sekunder beroende på anslutningen; sedan kommer det oftast från webbläsarens cache. På långsamma datorer kan avkodaren inte hänga med och hoppar då över delar. Under spektrumet visas ett vattenfall (kan stängas av i menyn). Utan antenn kan du slå på testsignalen ”VVV DE SAQ” på 17,2 kHz i menyn.',
   'MOTTAGNING I BAKGRUNDEN': 'Mottagningen fortsätter så länge fliken är öppen, även i bakgrunden. Den avslutas med ”Stopp” eller när fliken stängs. På mobiler stänger vissa webbläsare av ljudet när skärmen släcks: använd då Android-appen.',
 };
