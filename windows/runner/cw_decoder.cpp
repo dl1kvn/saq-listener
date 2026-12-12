@@ -20,13 +20,13 @@ std::unique_ptr<CwDecoder> CwDecoder::Create(int sample_rate, const std::string&
   if (h == nullptr) {
     char buf[512];
     const int n = cwsk_last_error(buf, sizeof(buf));
-    error = n > 0 ? std::string(buf, n) : Tr("unbekannter Fehler", "unknown error");
+    error = n > 0 ? std::string(buf, n) : Tr("unbekannter Fehler", "unknown error", "okänt fel");
     return nullptr;
   }
   const int id = cwsk_open_focus(h, pitch_hz);
   if (id == 0) {
     cwsk_destroy(h);
-    error = Tr("Kanal lässt sich nicht öffnen", "Cannot open channel");
+    error = Tr("Kanal lässt sich nicht öffnen", "Cannot open channel", "Kanalen kan inte öppnas");
     return nullptr;
   }
   return std::unique_ptr<CwDecoder>(new CwDecoder(h, id));

@@ -139,20 +139,20 @@ class AudioEngine(private val context: Context, val dsp: SaqDsp) {
 
     private fun describe(d: AudioDeviceInfo): String {
         val type = when (d.type) {
-            AudioDeviceInfo.TYPE_BUILTIN_MIC -> Lang.t("Eingebautes Mikrofon", "Built-in microphone")
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> Lang.t("Headset (Klinke)", "Headset (jack)")
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> Lang.t("Kopfhörer (Klinke)", "Headphones (jack)")
-            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> Lang.t("Lautsprecher", "Speaker")
-            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> Lang.t("Hörmuschel", "Earpiece")
+            AudioDeviceInfo.TYPE_BUILTIN_MIC -> Lang.t("Eingebautes Mikrofon", "Built-in microphone", "Inbyggd mikrofon")
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> Lang.t("Headset (Klinke)", "Headset (jack)", "Headset (uttag)")
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> Lang.t("Kopfhörer (Klinke)", "Headphones (jack)", "Hörlurar (uttag)")
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> Lang.t("Lautsprecher", "Speaker", "Högtalare")
+            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> Lang.t("Hörmuschel", "Earpiece", "Lurhögtalare")
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth"
             AudioDeviceInfo.TYPE_USB_DEVICE -> "USB-Audio"
             AudioDeviceInfo.TYPE_USB_HEADSET -> "USB-Headset"
-            AudioDeviceInfo.TYPE_USB_ACCESSORY -> Lang.t("USB-Zubehör", "USB accessory")
+            AudioDeviceInfo.TYPE_USB_ACCESSORY -> Lang.t("USB-Zubehör", "USB accessory", "USB-tillbehör")
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth"
             AudioDeviceInfo.TYPE_LINE_ANALOG -> "Line-In (analog)"
             AudioDeviceInfo.TYPE_LINE_DIGITAL -> "Line-In (digital)"
-            AudioDeviceInfo.TYPE_TELEPHONY -> Lang.t("Telefonie", "Telephony")
-            else -> Lang.t("Typ ${d.type}", "Type ${d.type}")
+            AudioDeviceInfo.TYPE_TELEPHONY -> Lang.t("Telefonie", "Telephony", "Telefoni")
+            else -> Lang.t("Typ ${d.type}", "Type ${d.type}", "Typ ${d.type}")
         }
         val name = d.productName?.toString().orEmpty()
         val addr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) d.address.orEmpty() else ""
@@ -180,7 +180,8 @@ class AudioEngine(private val context: Context, val dsp: SaqDsp) {
         val recMin = AudioRecord.getMinBufferSize(
             rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT
         )
-        if (recMin <= 0) return Lang.t("Eingabeformat $rate Hz/float wird nicht unterstützt ($recMin)", "Input format $rate Hz/float not supported ($recMin)")
+        if (recMin <= 0) return Lang.t("Eingabeformat $rate Hz/float wird nicht unterstützt ($recMin)", "Input format $rate Hz/float not supported ($recMin)",
+            "Ingångsformatet $rate Hz/float stöds inte ($recMin)")
         val rec = try {
             AudioRecord(
                 sourceId(source), rate, AudioFormat.CHANNEL_IN_MONO,
@@ -191,7 +192,7 @@ class AudioEngine(private val context: Context, val dsp: SaqDsp) {
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             rec.release()
-            return Lang.t("AudioRecord konnte nicht initialisiert werden", "AudioRecord could not be initialised")
+            return Lang.t("AudioRecord konnte nicht initialisiert werden", "AudioRecord could not be initialised", "AudioRecord kunde inte initieras")
         }
         if (inputDeviceId != null) {
             audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS)
@@ -230,7 +231,7 @@ class AudioEngine(private val context: Context, val dsp: SaqDsp) {
             trk.play()
         } catch (e: Exception) {
             rec.release(); trk.release()
-            return Lang.t("Start fehlgeschlagen: ${e.message}", "Start failed: ${e.message}")
+            return Lang.t("Start fehlgeschlagen: ${e.message}", "Start failed: ${e.message}", "Start misslyckades: ${e.message}")
         }
 
         record = rec
@@ -253,7 +254,7 @@ class AudioEngine(private val context: Context, val dsp: SaqDsp) {
             while (running) {
                 val n = rec.read(inBuf, 0, FPB, AudioRecord.READ_BLOCKING)
                 if (n < 0) {
-                    lastError = Lang.t("Lesefehler $n", "Read error $n")
+                    lastError = Lang.t("Lesefehler $n", "Read error $n", "Läsfel $n")
                     Log.e(TAG, "AudioRecord.read: $n")
                     break
                 }

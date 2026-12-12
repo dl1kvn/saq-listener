@@ -133,7 +133,7 @@ class MainActivity : FlutterActivity() {
                         .getString("ui." + call.argument<String>("key")!!, null))
                 "setPref" -> {
                     if (call.argument<String>("key") == "lang") {
-                        Lang.german = call.argument<String>("value") == "de"
+                        Lang.code = call.argument<String>("value") ?: "en"
                         Receiver.stateChanged() // refresh the notification text
                     }
                     getSharedPreferences("saqrx", MODE_PRIVATE).edit()

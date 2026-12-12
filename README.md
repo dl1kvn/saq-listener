@@ -1,7 +1,9 @@
 # SAQ Listener
 
-Sound-card VLF receiver for Android and Windows (5–24 kHz), made for the very-low-frequency station
+Sound-card VLF receiver for Android, Windows, Linux and the browser (5–24 kHz), made for the very-low-frequency station
 **SAQ Grimeton (17.2 kHz)**. Made with Flutter by DL1KVN & Claude.
+
+**Try it in the browser, no installation: [qlogger.de/saq](https://qlogger.de/saq/)**
 
 > **This is a sound-card receiver.** Your phone or PC has no radio hardware for VLF:
 > SAQ Listener digitises the antenna signal through the **audio input** (headset jack,
@@ -20,6 +22,28 @@ Sound-card VLF receiver for Android and Windows (5–24 kHz), made for the very-
 – Windows 10/11, 64 bit, no admin rights needed. The setup is not code-signed: if SmartScreen
 warns, click "More info" → "Run anyway".
 
+**[⬇ Download SAQ Listener for Linux (tar.gz)](https://github.com/dl1kvn/saq-listener/releases/latest/download/saq-listener-linux-x64.tar.gz)**
+– 64-bit x86 with GTK 3 and PulseAudio or PipeWire (glibc 2.34 or newer: Ubuntu 22.04, Debian 12,
+Fedora 35 or newer). No root rights needed:
+
+```
+tar xzf saq-listener-linux-x64.tar.gz
+cd saq-listener-*-linux-x64
+./saq_listener        # start directly
+./install.sh          # optional: adds SAQ Listener to the application menu (./uninstall.sh removes it)
+```
+
+Choose the input in the app's audio dialog (any PulseAudio/PipeWire source, e.g. the line or
+microphone input of the sound card or a USB sound card). Turn off any noise suppression or echo
+cancellation module for that source, and check in `pavucontrol` that the input level is not at 0.
+
+**[🌐 Open SAQ Listener in the browser](https://qlogger.de/saq/)**
+– Chrome, Edge or another Chromium browser on a PC (Firefox may refuse 48 kHz input on some
+sound cards). Allow microphone access, then choose the sound-card input your antenna is connected to.
+The browser version switches off echo cancellation, noise suppression and automatic gain,
+and runs the same signal processing as the apps (spectrum, waterfall, filters, test signal).
+It has **no DeepCW decoder**; for that use one of the apps.
+
 All versions, smaller per-device APKs and release notes: [Releases](https://github.com/dl1kvn/saq-listener/releases)
 
 <p>
@@ -27,8 +51,8 @@ All versions, smaller per-device APKs and release notes: [Releases](https://gith
   <img src="screens/light.png" width="360" alt="Light design">
 </p>
 
-English and German UI (switch EN/DE in the app, English is the default).
-Deutsche Oberfläche: in der App oben auf „EN“ tippen.
+English, German and Swedish UI (switch EN/DE/SV in the app, English is the default).
+Deutsche Oberfläche: in der App oben auf „DE“ tippen. Svenskt gränssnitt: tryck på ”SV” upptill i appen.
 
 ## Requirements (sound-card receiver)
 
@@ -40,6 +64,7 @@ signals up to about 20 kHz. What you need:
    antenna. Schematics, part values, tuning and plug pinout:
    **[Antenna connection – circuits (English)](https://dl1kvn.github.io/saq-listener/antenna-connection_en.html)**
    · **[Antennenanschluss – Schaltungen (Deutsch)](https://dl1kvn.github.io/saq-listener/anschluss-antenne.html)**
+   · **[Antennanslutning – kretsar (svenska)](https://dl1kvn.github.io/saq-listener/antennanslutning_sv.html)**
    (source files in [`docs/`](docs/); the same pages are built into the app under
    "Connecting an antenna" in the menu).
 2. **The protection and matching circuit.** Never connect a wire antenna directly to the
@@ -86,7 +111,8 @@ anschließen. Schaltungen, Bauteilwerte und Abgleich:
 - Background reception as a foreground service with notification (Android)
 - Selectable and remembered input and output (microphone, headset jack, USB sound card;
   speaker even with a cable plugged in); on Windows any input, raw mode without Windows effects
-- Windows: fixed phone-sized window, same features
+- Windows and Linux: fixed phone-sized window, same features (Linux: any PulseAudio/PipeWire input)
+- Browser version at [qlogger.de/saq](https://qlogger.de/saq/): same receiver (DSP in an AudioWorklet), without the CW decoder
 - Light and dark design, offline info page on connecting antennas (long wire, tuned loop,
   ferrite rod, earth antenna)
 - Built-in test signal "VVV DE SAQ" on 17.2 kHz
@@ -101,6 +127,10 @@ anschließen. Schaltungen, Bauteilwerte und Abgleich:
 | `android/app/src/main/assets/` | Decoder ONNX models, antenna pages (EN/DE) – also used by the Windows build |
 | `windows/runner/` | Windows: WASAPI audio, DSP port (`saq_dsp.cpp`), channels to Flutter |
 | `windows/installer/` | Windows setup (Inno Setup) and its build script |
+| `linux/runner/` | Linux: PulseAudio audio, channels to Flutter (DSP and decoder shared with `windows/runner/`) |
+| `linux/packaging/` | Linux tarball build script, menu entry install/uninstall |
+| `web/` | Browser version: page, `saq_audio.js` (audio input, settings), `saq_worklet.js` (DSP port in an AudioWorklet) |
+| `web_build/` | Browser build and FTP upload scripts |
 | `docs/` | Antenna connection sheets (EN/DE), served at [dl1kvn.github.io/saq-listener](https://dl1kvn.github.io/saq-listener/antenna-connection_en.html) |
 | `test_signals/` | Test WAVs at 17.2 kHz (carrier and Morse) |
 
@@ -126,6 +156,28 @@ plus a copy `saq-listener-windows-setup.exe` for the permanent download link. CM
 `onnxruntime-win-x64` (1.20.0, SHA-256 checked) on the first build. The Windows DSP in
 `windows/runner/saq_dsp.cpp` is a 1:1 port of `SaqDsp.kt`: change both together.
 DSP tests: `cd android && ./gradlew :app:testDebugUnitTest`
+
+Linux (on Linux or in WSL; `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libpulse-dev`):
+
+```
+linux/packaging/build_release.sh
+```
+
+writes `build/linux-release/saq-listener-<version>-linux-x64.tar.gz` plus a copy
+`saq-listener-linux-x64.tar.gz` for the permanent download link. CMake downloads
+`onnxruntime-linux-x64` (1.20.0, SHA-256 checked) on the first build. The Linux runner compiles
+`windows/runner/saq_dsp.cpp` and `cw_decoder.cpp` directly, so there is no third DSP copy.
+Build on the oldest distribution you want to support: the binary needs the glibc of the build system (Ubuntu 22.04: 2.34+).
+
+Browser (served from a sub-folder, default `/saq/`):
+
+```
+powershell -ExecutionPolicy Bypass -File web_build\build_web.ps1 -BaseHref /saq/
+```
+
+writes `build\web` (copy its contents, including `.htaccess`, to the web server). The DSP runs in
+`web/saq_worklet.js`, a JavaScript port of `saq_dsp.cpp`: change it together with the other two.
+The page needs HTTPS (or localhost) for microphone access.
 
 ## License
 

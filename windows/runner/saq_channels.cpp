@@ -311,7 +311,7 @@ void HandleCall(const flutter::MethodCall<EncodableValue>& call,
     const std::string key = StrArg(call, "key").value_or("");
     const auto value = StrArg(call, "value");
     Prefs::Get().SetString("ui." + key, value);
-    if (key == "lang") g_german = value == "de";
+    if (key == "lang") SetLang(value.value_or(""));
     result->Success();
   } else if (m == "getState") {
     result->Success(State());
@@ -327,7 +327,7 @@ void HandleCall(const flutter::MethodCall<EncodableValue>& call,
 }  // namespace
 
 void RegisterChannels(flutter::FlutterEngine* engine) {
-  g_german = Prefs::Get().GetString("ui.lang") == "de";
+  SetLang(Prefs::Get().GetString("ui.lang").value_or(""));
   auto* messenger = engine->messenger();
   const auto& codec = flutter::StandardMethodCodec::GetInstance();
 

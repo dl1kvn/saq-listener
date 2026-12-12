@@ -36,7 +36,7 @@ class CwDecoder private constructor(private var handle: Long, private val channe
             val id = nativeOpenFocus(h, pitchHz)
             if (id == 0) {
                 nativeDestroy(h)
-                throw IllegalStateException(Lang.t("Kanal lässt sich nicht öffnen", "Cannot open channel"))
+                throw IllegalStateException(Lang.t("Kanal lässt sich nicht öffnen", "Cannot open channel", "Kanalen kan inte öppnas"))
             }
             return CwDecoder(h, id)
         }

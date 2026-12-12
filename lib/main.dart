@@ -4,8 +4,12 @@ import 'package:flutter/services.dart';
 import 'l10n.dart';
 import 'splash.dart';
 import 'theme.dart';
+import 'web_backend_stub.dart' if (dart.library.js_interop) 'web_backend.dart';
 
-void main() => runApp(const SaqListenerApp());
+void main() {
+  registerWebBackend(); // browser only: channels from web/saq_audio.js
+  runApp(const SaqListenerApp());
+}
 
 /// Light or dark, persisted in the native preferences.
 final themeMode = ValueNotifier<ThemeMode>(ThemeMode.dark);
@@ -16,13 +20,13 @@ Future<void> loadPrefs() async {
   final v = await _control.invokeMethod<String>('getPref', {'key': 'theme'});
   if (v == 'light') themeMode.value = ThemeMode.light;
   final l = await _control.invokeMethod<String>('getPref', {'key': 'lang'});
-  if (l == 'de') appLang.value = 'de';
+  if (appLangs.contains(l)) appLang.value = l!;
 }
 
-/// Switches between English (default) and German, persisted.
-void toggleLang() {
-  appLang.value = isDe ? 'en' : 'de';
-  _control.invokeMethod<void>('setPref', {'key': 'lang', 'value': appLang.value});
+/// Sets the UI language ('en', 'de' or 'sv'), persisted.
+void setLang(String code) {
+  appLang.value = code;
+  _control.invokeMethod<void>('setPref', {'key': 'lang', 'value': code});
 }
 
 void toggleThemeMode() {

@@ -45,15 +45,17 @@ int64_t IdOf(const std::wstring& endpoint) {
 
 std::string HrText(HRESULT hr) {
   if (hr == AUDCLNT_E_DEVICE_INVALIDATED) {
-    return Tr("Audiogerät wurde entfernt", "Audio device was removed");
+    return Tr("Audiogerät wurde entfernt", "Audio device was removed", "Ljudenheten togs bort");
   }
   if (hr == E_ACCESSDENIED) {
     return Tr("Kein Zugriff auf das Mikrofon (Windows-Datenschutzeinstellungen prüfen)",
-              "No access to the microphone (check the Windows privacy settings)");
+              "No access to the microphone (check the Windows privacy settings)",
+              "Ingen åtkomst till mikrofonen (kontrollera sekretessinställningarna i Windows)");
   }
   if (hr == AUDCLNT_E_DEVICE_IN_USE) {
     return Tr("Audiogerät wird exklusiv von einem anderen Programm benutzt",
-              "Audio device is used exclusively by another program");
+              "Audio device is used exclusively by another program",
+              "Ljudenheten används exklusivt av ett annat program");
   }
   char buf[32];
   std::snprintf(buf, sizeof(buf), "0x%08lX", static_cast<unsigned long>(hr));
@@ -170,7 +172,7 @@ std::vector<AudioDevice> AudioEngine::InputDevices() {
     std::wstring ep(endpoint);
     CoTaskMemFree(endpoint);
     std::string name = FriendlyName(d.Get());
-    if (name.empty()) name = Tr("Eingang", "Input") + " " + std::to_string(i + 1);
+    if (name.empty()) name = Tr("Eingang", "Input", "Ingång") + " " + std::to_string(i + 1);
     list.push_back({IdOf(ep), ep, name});
   }
   return list;
@@ -279,11 +281,11 @@ void AudioEngine::Run(const std::string& source, std::optional<int64_t> device,
   };
 
   auto e = Enumerator();
-  if (!e) return fail(Tr("Audiosystem", "Audio system"), E_FAIL);
+  if (!e) return fail(Tr("Audiosystem", "Audio system", "Ljudsystem"), E_FAIL);
 
   auto in_dev = CaptureDevice(e.Get(), device);
   if (!in_dev) {
-    init->set_value(Tr("Kein Audioeingang gefunden", "No audio input found"));
+    init->set_value(Tr("Kein Audioeingang gefunden", "No audio input found", "Ingen ljudingång hittades"));
     return;
   }
   const bool raw = source == "unprocessed" && DeviceRaw(in_dev.Get());
@@ -293,10 +295,10 @@ void AudioEngine::Run(const std::string& source, std::optional<int64_t> device,
     hr = OpenClient(in_dev.Get(), false, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, kCaptureBuffer,
                     cap_client);
   }
-  if (FAILED(hr)) return fail(Tr("Eingang", "Input"), hr);
+  if (FAILED(hr)) return fail(Tr("Eingang", "Input", "Ingång"), hr);
   if (FAILED(hr = cap_client->SetEventHandle(event)) ||
       FAILED(hr = cap_client->GetService(IID_PPV_ARGS(&capture)))) {
-    return fail(Tr("Eingang", "Input"), hr);
+    return fail(Tr("Eingang", "Input", "Ingång"), hr);
   }
 
   ComPtr<IMMDevice> out_dev;
@@ -304,7 +306,7 @@ void AudioEngine::Run(const std::string& source, std::optional<int64_t> device,
       FAILED(hr = OpenClient(out_dev.Get(), false, 0, kRenderBuffer, ren_client)) ||
       FAILED(hr = ren_client->GetBufferSize(&ren_frames)) ||
       FAILED(hr = ren_client->GetService(IID_PPV_ARGS(&render)))) {
-    return fail(Tr("Ausgang", "Output"), hr);
+    return fail(Tr("Ausgang", "Output", "Utgång"), hr);
   }
 
   auto write_silence = [&](UINT32 frames) {
@@ -317,7 +319,7 @@ void AudioEngine::Run(const std::string& source, std::optional<int64_t> device,
 
   if (FAILED(hr = ren_client->Start()) || FAILED(hr = cap_client->Start())) {
     ren_client->Stop();
-    return fail(Tr("Start fehlgeschlagen", "Start failed"), hr);
+    return fail(Tr("Start fehlgeschlagen", "Start failed", "Start misslyckades"), hr);
   }
   {
     std::lock_guard<std::mutex> el(error_lock_);

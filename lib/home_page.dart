@@ -84,9 +84,9 @@ class _HomePageState extends State<HomePage> {
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded),
               onSelected: (v) => switch (v) {
-                'help' => _showText(tr('Bedienung', 'Help'), helpFor(isDe)),
-                'antenna' => rx.openInfo(isDe ? 'antenne.html' : 'antenna_en.html', dark: dark),
-                'about' => _showText(tr('Über SAQ Listener', 'About SAQ Listener'), aboutFor(isDe)),
+                'help' => _showText(tr('Bedienung', 'Help'), helpFor(appLang.value)),
+                'antenna' => rx.openInfo(isDe ? 'antenne.html' : isSv ? 'antenn_sv.html' : 'antenna_en.html', dark: dark),
+                'about' => _showText(tr('Über SAQ Listener', 'About SAQ Listener'), aboutFor(appLang.value)),
                 'cpu' => rx.setShowCpuLoad(!rx.showCpuLoad),
                 'wf' => rx.setShowWaterfall(!rx.showWaterfall),
                 'test' => rx.setTestSignal(!rx.testSignal),
@@ -134,7 +134,7 @@ class _HomePageState extends State<HomePage> {
               ]),
             );
             final header = _FreqHeader(rx: rx);
-            final decoder = _DecoderPanel(rx: rx);
+            final Widget decoder = kIsWeb ? const SizedBox.shrink() : _DecoderPanel(rx: rx);
             final controls = _Controls(rx: rx);
             if (o == Orientation.landscape) {
               return Row(children: [
@@ -174,8 +174,13 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     // Windows knows only raw capture or its default processing, and always
     // plays on the default output.
-    final windows = defaultTargetPlatform == TargetPlatform.windows;
-    final sources = windows ? const [InputSource.unprocessed, InputSource.mic] : InputSource.values;
+    final windows = !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+    final linux = kIsWeb || defaultTargetPlatform == TargetPlatform.linux;
+    final sources = linux
+        ? const [InputSource.unprocessed]
+        : windows
+            ? const [InputSource.unprocessed, InputSource.mic]
+            : InputSource.values;
     var src = sources.contains(rx.source) ? rx.source : InputSource.unprocessed;
     int? dev = rx.deviceId;
     var out = rx.output;
@@ -200,27 +205,29 @@ class _HomePageState extends State<HomePage> {
                   ]),
                 ),
                 const SizedBox(height: 8),
-                Text(tr('Signalverarbeitung', 'Signal processing'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                RadioGroup<InputSource>(
-                  groupValue: src,
-                  onChanged: (v) => setD(() => src = v!),
-                  child: Column(children: [
-                    for (final s in sources)
-                      RadioListTile<InputSource>(
-                        value: s,
-                        title: Text(windows && s == InputSource.mic
-                            ? tr('Standard (mit Windows-Effekten)', 'Default (with Windows effects)')
-                            : s.label),
-                        subtitle: s == InputSource.unprocessed && !unprocessed
-                            ? Text(windows
-                                ? tr('Vom Standard-Eingang nicht unterstützt – nutzt die Standard-Verarbeitung',
-                                    'Not supported by the default input – uses the default processing')
-                                : tr('Vom Gerät nicht unterstützt – nutzt Spracherkennung', 'Not supported by this device – uses voice recognition'))
-                            : null,
-                        dense: true,
-                      ),
-                  ]),
-                ),
+                if (!linux) ...[
+                  Text(tr('Signalverarbeitung', 'Signal processing'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  RadioGroup<InputSource>(
+                    groupValue: src,
+                    onChanged: (v) => setD(() => src = v!),
+                    child: Column(children: [
+                      for (final s in sources)
+                        RadioListTile<InputSource>(
+                          value: s,
+                          title: Text(windows && s == InputSource.mic
+                              ? tr('Standard (mit Windows-Effekten)', 'Default (with Windows effects)')
+                              : s.label),
+                          subtitle: s == InputSource.unprocessed && !unprocessed
+                              ? Text(windows
+                                  ? tr('Vom Standard-Eingang nicht unterstützt – nutzt die Standard-Verarbeitung',
+                                      'Not supported by the default input – uses the default processing')
+                                  : tr('Vom Gerät nicht unterstützt – nutzt Spracherkennung', 'Not supported by this device – uses voice recognition'))
+                              : null,
+                          dense: true,
+                        ),
+                    ]),
+                  ),
+                ],
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
@@ -232,7 +239,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (!windows) ...[
+                if (!windows && !linux) ...[
                   Text(tr('Ausgang', 'Output'), style: const TextStyle(fontWeight: FontWeight.bold)),
                   RadioGroup<String>(
                     groupValue: out,
@@ -252,7 +259,8 @@ class _HomePageState extends State<HomePage> {
                 if (routed.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(tr('Ton läuft gerade über: $routed', 'Audio currently plays on: $routed'),
+                    child: Text(tr('Ton läuft gerade über: $routed', 'Audio currently plays on: $routed',
+                            'Ljudet spelas just nu på: $routed'),
                         style: TextStyle(fontSize: 12, color: Palette.of(ctx).textDim)),
                   ),
               ],
@@ -285,7 +293,8 @@ String _fmtHz(double hz) {
   return b.toString();
 }
 
-/// EN | DE, both always visible, the active one highlighted.
+/// EN | DE | SV, all always visible, the active one highlighted. Listens to
+/// appLang itself: the widget is const, so a rebuild of the page skips it.
 class _LangSwitch extends StatelessWidget {
   const _LangSwitch();
 
@@ -296,7 +305,7 @@ class _LangSwitch extends StatelessWidget {
       final on = appLang.value == code;
       return InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: on ? null : toggleLang,
+        onTap: on ? null : () => setLang(code),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -323,7 +332,11 @@ class _LangSwitch extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: c.outline),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('en'), seg('de')]),
+      child: ValueListenableBuilder<String>(
+        valueListenable: appLang,
+        builder: (context, lang, child) =>
+            Row(mainAxisSize: MainAxisSize.min, children: [for (final l in appLangs) seg(l)]),
+      ),
     );
   }
 }
@@ -483,7 +496,8 @@ class _Controls extends StatelessWidget {
             ? tr('Kein SAQ-Träger gefunden – auf 17,2 kHz gestellt',
                 'No SAQ carrier found – tuned to 17.2 kHz')
             : tr('SAQ-Träger bei ${fmtKhz(hz)} kHz eingestellt',
-                'Tuned to SAQ carrier at ${fmtKhz(hz)} kHz');
+                'Tuned to SAQ carrier at ${fmtKhz(hz)} kHz',
+                'Inställd på SAQ-bärvågen vid ${fmtKhz(hz)} kHz');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 3)));
@@ -647,7 +661,7 @@ class _DecoderPanel extends StatelessWidget {
     final status = switch (state) {
       'loading' => tr('lädt Modell …', 'loading model …'),
       'on' => rx.running
-          ? tr('Ton ${rx.pitchHz.round()} Hz', 'tone ${rx.pitchHz.round()} Hz')
+          ? tr('Ton ${rx.pitchHz.round()} Hz', 'tone ${rx.pitchHz.round()} Hz', 'ton ${rx.pitchHz.round()} Hz')
           : tr('bereit, Empfang starten', 'ready, start reception'),
       'off' => tr('aus', 'off'),
       _ => state.replaceFirst('error: ', tr('Fehler: ', 'Error: ')),
